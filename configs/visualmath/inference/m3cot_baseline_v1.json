@@ -1,0 +1,17 @@
+{
+  "protocol_id": "m3cot-math-baseline-v1",
+  "dataset": "LightChen2333/M3CoT",
+  "domain": "mathematics",
+  "train_n": 812,
+  "validation_n": 112,
+  "test_n": 241,
+  "seed": 42,
+  "do_sample": false,
+  "max_new_tokens": 1024,
+  "image_token_budget": 512,
+  "batch_size": 1,
+  "answer_space": "TEXT outer option letters",
+  "scoring": "project_local_FINAL_ANSWER_strict",
+  "prompt_sha256": "24aa56d4629340c7fd4edb7719e97b241d15c7cd69a9cbcb5d7b4778eb808f0b",
+  "note": "Determine settings using validation only; evaluate the same 241 test questions before and after SFT. Keep image/text-only comparisons paired."
+}

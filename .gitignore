@@ -1,0 +1,67 @@
+# 本项目用 Git 保存代码、配置、报告和资源清单；大资源由 revision + SHA256 清单复现。
+
+# 本机环境、缓存、外部源码快照与可能含凭据的本地设置。
+/.aws/
+/.agents/
+/.codex/
+/.cache/
+/envs/
+/repos/
+/manifests/source_archives/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# 原始模型和数据的路径已经写入 manifests，不重复放进 Git。
+/models/*
+!/models/adapters/
+/models/adapters/*
+!/models/adapters/visualmath/
+/models/adapters/visualmath/*
+!/models/adapters/visualmath/README.md
+/datasets/raw/
+/datasets/images/visualmath/*
+!/datasets/images/visualmath/README.md
+
+# 派生数据和实验输出：保留目录标记，不提交实际运行产物。
+/datasets/processed/visualmath/*/*
+!/datasets/processed/visualmath/*/.gitkeep
+!/datasets/processed/visualmath/*/manifest.json
+!/datasets/processed/visualmath/*/README.md
+/results/visualmath/*/*
+!/results/visualmath/*/.gitkeep
+!/results/visualmath/*/metrics.json
+!/results/visualmath/*/summary.json
+!/results/visualmath/*/README.md
+/results/profiles/
+/reports/visualmath_baseline_error_review.csv
+/outputs/checkpoints/*
+!/outputs/checkpoints/visualmath/
+/outputs/checkpoints/visualmath/*
+!/outputs/checkpoints/visualmath/README.md
+/outputs/logs/*
+!/outputs/logs/visualmath/
+/outputs/logs/visualmath/*
+!/outputs/logs/visualmath/README.md
+
+# Python 与编辑器临时文件。
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+/.jupyter/
+.DS_Store
+*.log
+*.part
+*.tmp
+
+# 防止未来把额外权重误放进其他目录后提交。
+*.safetensors
+*.ckpt
+*.pth
+*.pt
+*.gguf

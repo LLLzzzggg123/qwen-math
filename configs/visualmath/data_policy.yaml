@@ -1,0 +1,46 @@
+# VisualMath-RL 数据边界。原始目录只读；派生数据只能写 datasets/processed/visualmath。
+version: 2
+status: audit_before_training
+modality:
+  required_for_training: image_and_text
+  legacy_text_datasets_excluded: [openai/gsm8k, HuggingFaceH4/ultrafeedback_binarized, HuggingFaceH4/MATH-500]
+  text_only_ablation: evaluation_only_on_the_same_visual_examples
+training_candidates:
+  LightChen2333/M3CoT:
+    allowed_splits: [train]
+    filters: [math_domain_only, image_decode_ok, answer_present, rationale_source_and_audit_status_recorded_if_supervised, exclude_eval_image_hashes]
+  FanqingM/MMK12:
+    allowed_splits: [train]
+    filters: [math_subject_only, image_decode_ok, answer_present, provenance_reviewed, exclude_eval_image_hashes]
+  hiyouga/geometry3k:
+    allowed_splits: [train]
+    filters: [image_decode_ok, answer_present, exclude_eval_image_hashes]
+development:
+  source: training_candidates_only
+  strategy: grouped_question_and_image_hash
+  additional_splits:
+    - LightChen2333/M3CoT:dev_after_overlap_review
+    - hiyouga/geometry3k:validation_after_testmini_and_test_image_exclusion
+sealed_evaluation:
+  - AI4Math/MathVista:testmini
+  - AI4Math/MathVerse:testmini
+  - LightChen2333/M3CoT:test:math_domain
+  - FanqingM/MMK12:test:math_subject
+  - hiyouga/geometry3k:test
+prohibited_uses:
+  - benchmark_in_sft
+  - benchmark_in_dpo_pairs
+  - benchmark_in_grpo_reward
+  - benchmark_for_prompt_or_hyperparameter_selection
+  - cross_source_merge_before_overlap_and_license_audit
+overlap_checks:
+  - normalized_question_sha256
+  - raw_image_sha256
+  - normalized_question_plus_image_sha256
+  - manual_semantic_spot_check
+exclusion_manifest: manifests/visualmath_exclusions.json
+reasoning_supervision:
+  m3cot_target: original_rationale_then_final_answer
+  reference_quality: dataset_provided_not_individually_math_verified
+  checks: [rationale_nonempty, original_text_preserved, outer_choice_conclusion_checked_or_flagged]
+  answer_only_variant: retained_as_control

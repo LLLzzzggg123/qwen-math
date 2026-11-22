@@ -1,0 +1,7 @@
+# 资源引用；训练参数由对应阶段配置定义。
+model_id: Qwen/Qwen3-VL-4B-Instruct
+revision: ebb281ec70b05090aa6165b016eac8ec08e71b17
+local_path: models/Qwen3-VL-4B-Instruct
+processor_path: models/Qwen3-VL-4B-Instruct
+load_dtype: bfloat16
+resource_manifest: manifests/visualmath_huggingface.json

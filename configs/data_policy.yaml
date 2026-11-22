@@ -1,0 +1,15 @@
+# Phase 0 split policy. Stage 1 code must resolve paths through this file.
+seed: 42
+train_source: datasets/raw/gsm8k/main/train-00000-of-00001.parquet
+development_split:
+  source: train_source
+  holdout_fraction: 0.10
+  method: deterministic_hash_of_question
+  purpose: hyperparameter_selection_and_debugging
+sealed_final_tests:
+  gsm8k: datasets/raw/gsm8k/main/test-00000-of-00001.parquet
+  math_500: datasets/raw/MATH-500/test.jsonl
+rules:
+  - Never include sealed_final_tests in training, reward construction, prompt selection, or tuning.
+  - Run final tests only after a protocol and checkpoint are frozen; record every evaluation run.
+  - Keep raw snapshots immutable; write derived splits under datasets/processed.

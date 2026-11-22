@@ -1,0 +1,15 @@
+# LlamaFactory c683e59edd8f893abc5e1403184a1d0644817d2a
+# 固定 GPU 运行库与核心训练依赖；完整环境快照见 manifests/。
+torch==2.6.0+cu124
+torchvision==0.21.0+cu124
+torchaudio==2.6.0+cu124
+transformers==4.57.6
+accelerate==1.11.0
+peft==0.18.1
+trl==0.24.0
+datasets==4.0.0
+av==16.0.0
+torchdata==0.11.0
+gradio==5.50.0
+numpy==2.2.6
+qwen-vl-utils==0.0.14

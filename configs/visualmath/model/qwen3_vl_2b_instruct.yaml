@@ -1,0 +1,7 @@
+# 小规模处理器与脚本调试模型。
+model_id: Qwen/Qwen3-VL-2B-Instruct
+revision: 89644892e4d85e24eaac8bacfd4f463576704203
+local_path: models/Qwen3-VL-2B-Instruct
+processor_path: models/Qwen3-VL-2B-Instruct
+load_dtype: bfloat16
+resource_manifest: manifests/visualmath_huggingface.json

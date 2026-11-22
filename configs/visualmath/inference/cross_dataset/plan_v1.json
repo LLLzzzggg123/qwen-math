@@ -1,0 +1,94 @@
+{
+  "status": "planned_not_started",
+  "created_at": "2026-11-05T20:08:52+08:00",
+  "allowed_physical_gpus": [
+    2,
+    3
+  ],
+  "models": [
+    {
+      "key": "sft_b",
+      "base_model": "/data/lzg/llm-practise/models/Qwen3-VL-4B-Instruct",
+      "adapter": "/data/lzg/llm-practise/models/adapters/visualmath/qwen3vl4b_m3cot_cot_v2_b_r16",
+      "sha256": {
+        "/data/lzg/llm-practise/models/adapters/visualmath/qwen3vl4b_m3cot_cot_v2_b_r16/adapter_config.json": "a19878a4628fe42cb98a48f0ed3f8dd03e65ae4d71dbba64b1ca6c5ed094c0c9",
+        "/data/lzg/llm-practise/models/adapters/visualmath/qwen3vl4b_m3cot_cot_v2_b_r16/adapter_model.safetensors": "2d5f15caff65fadc09a98c7ba21db31c8cdf9d2ef0d7662b039b2cfae21a4fed"
+      }
+    },
+    {
+      "key": "p2_final64",
+      "base_model": "/data/lzg/llm-practise/models/Qwen3-VL-4B-Instruct",
+      "adapter": "/data/lzg/llm-practise/models/adapters/visualmath/grpo/m3cot_process_p2_20261105/final_adapter",
+      "sha256": {
+        "/data/lzg/llm-practise/models/adapters/visualmath/grpo/m3cot_process_p2_20261105/final_adapter/adapter_config.json": "86f1f522a39f911bacc29f8ecb270115615c41e28851184bb58e489ff8ea42d2",
+        "/data/lzg/llm-practise/models/adapters/visualmath/grpo/m3cot_process_p2_20261105/final_adapter/adapter_model.safetensors": "efb96044fce2e6645ea941877095451d7ff9a7ff565ef6aaeff6337aa4849f73"
+      }
+    }
+  ],
+  "datasets": [
+    {
+      "key": "mathvista_testmini",
+      "n": 1000,
+      "source": "datasets/raw/visualmath/MathVista/data/testmini-00000-of-00001-725687bf7a18d64b.parquet",
+      "phase": 1,
+      "source_sha256": "373f6c0b412a9be2cec36711cee724e03f4c5db6908f3c13db903aa9694d4f2d"
+    },
+    {
+      "key": "mathverse_vision_dominant",
+      "n": 788,
+      "source": "datasets/raw/visualmath/MathVerse/testmini.parquet",
+      "filter": {
+        "problem_version": "Vision Dominant"
+      },
+      "phase": 1,
+      "source_sha256": "c159e547d9fd076447d84cd6dd1a962f94e4c4d470bd93ff9ceb8f04b21dde4d"
+    }
+  ],
+  "queues": {
+    "2": [
+      {
+        "dataset": "mathvista_testmini",
+        "model": "sft_b",
+        "n": 1000
+      },
+      {
+        "dataset": "mathverse_vision_dominant",
+        "model": "sft_b",
+        "n": 788
+      }
+    ],
+    "3": [
+      {
+        "dataset": "mathvista_testmini",
+        "model": "p2_final64",
+        "n": 1000
+      },
+      {
+        "dataset": "mathverse_vision_dominant",
+        "model": "p2_final64",
+        "n": 788
+      }
+    ]
+  },
+  "total_jobs": 4,
+  "total_predictions": 3576,
+  "generation": {
+    "template": "qwen3_vl_nothink",
+    "enable_thinking": false,
+    "do_sample": false,
+    "max_new_tokens": 4096,
+    "batch_size": 4,
+    "cutoff_len": 4096,
+    "image_max_pixels": 589824,
+    "image_min_pixels": 1024,
+    "seed": 42,
+    "repetition_penalty": 1.0
+  },
+  "scoring": "frozen local protocol; no paid judge; not official leaderboard score",
+  "cost_estimate_basis": "241 predictions about2 GPUhours; rough only",
+  "no_training": true,
+  "external_judge_api": false,
+  "test_score_dependent_early_stop": false,
+  "scope_revision": 3,
+  "scope_reason": "User reduced weights: SFT B versus latest P2 only; two datasets retained. Focus on incremental cross-dataset effect of this GRPO run."
+}

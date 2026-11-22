@@ -1,0 +1,7 @@
+name: /data/lzg/llm-practise/envs/sft-cu124
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+prefix: /data/lzg/llm-practise/envs/sft-cu124

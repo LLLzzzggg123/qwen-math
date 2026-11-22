@@ -1,0 +1,86 @@
+{
+  "base_total": 4437815808,
+  "language_total": 4022468096,
+  "vision_total": 415347712,
+  "decoder_layers": 36,
+  "modules_per_layer": [
+    {
+      "module": "q_proj",
+      "in": 2560,
+      "out": 4096,
+      "base_weight": 10485760,
+      "lora_r8": 53248,
+      "lora_r16": 106496
+    },
+    {
+      "module": "k_proj",
+      "in": 2560,
+      "out": 1024,
+      "base_weight": 2621440,
+      "lora_r8": 28672,
+      "lora_r16": 57344
+    },
+    {
+      "module": "v_proj",
+      "in": 2560,
+      "out": 1024,
+      "base_weight": 2621440,
+      "lora_r8": 28672,
+      "lora_r16": 57344
+    },
+    {
+      "module": "o_proj",
+      "in": 4096,
+      "out": 2560,
+      "base_weight": 10485760,
+      "lora_r8": 53248,
+      "lora_r16": 106496
+    },
+    {
+      "module": "gate_proj",
+      "in": 2560,
+      "out": 9728,
+      "base_weight": 24903680,
+      "lora_r8": 98304,
+      "lora_r16": 196608
+    },
+    {
+      "module": "up_proj",
+      "in": 2560,
+      "out": 9728,
+      "base_weight": 24903680,
+      "lora_r8": 98304,
+      "lora_r16": 196608
+    },
+    {
+      "module": "down_proj",
+      "in": 9728,
+      "out": 2560,
+      "base_weight": 24903680,
+      "lora_r8": 98304,
+      "lora_r16": 196608
+    }
+  ],
+  "adapters": {
+    "a_r8": {
+      "trainable": 16515072,
+      "tensor_count": 504,
+      "dtypes": {
+        "F32": 504
+      },
+      "fraction_of_base": 0.003721441518647184,
+      "reduction_vs_full": 0.9962785584813528,
+      "reduction_vs_language_full": 0.9958942938499816
+    },
+    "b_r16": {
+      "trainable": 33030144,
+      "tensor_count": 504,
+      "dtypes": {
+        "F32": 504
+      },
+      "fraction_of_base": 0.007442883037294368,
+      "reduction_vs_full": 0.9925571169627057,
+      "reduction_vs_language_full": 0.9917885876999633
+    }
+  }
+}

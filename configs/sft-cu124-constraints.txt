@@ -1,0 +1,9 @@
+# Installed in the independent Conda environment envs/sft-cu124.
+# NVIDIA driver 550.120 / system CUDA Toolkit 12.4.
+torch==2.6.0+cu124
+transformers==4.56.2
+datasets==4.7.0
+accelerate==1.11.0
+peft==0.17.1
+huggingface-hub==0.36.2
+numpy==2.2.6

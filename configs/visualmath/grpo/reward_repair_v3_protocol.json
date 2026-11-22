@@ -1,0 +1,21 @@
+{
+  "version": "reward-repair-v3.1-20261119",
+  "mode": "offline_scorer_validation",
+  "no_training_started": true,
+  "input_run": "results/visualmath/grpo/m3cot_process_p2_20261105",
+  "question_source": "original train only",
+  "generations_per_question": 4,
+  "comparison": "same frozen outputs, original optimizer steps, old and new rules",
+  "weights_for_paired_comparison": {
+    "C": 1.0,
+    "process_coverage": 0.1,
+    "loop_penalty": 0.1,
+    "critical_error_penalty": 0.02
+  },
+  "new_arithmetic_error": "lexically complete closed numerical assertions only; reject symbolic AST before simplification and truncated prefixes; boxed decimals allow reported rounding precision",
+  "word_deadzone": 0.2,
+  "word_min_generated_tokens": 128,
+  "preserve_char_token_loop_detection": true,
+  "heldout_selection": "SHA256 question ordering fixed before implementation; assistant reviews labels, not independent human gold",
+  "training_readiness": "depends on observed precision/recall/coverage; do not infer from larger average reward"
+}
