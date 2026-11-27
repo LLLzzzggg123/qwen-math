@@ -1,0 +1,127 @@
+{
+  "date": "2026-11-26 Asia/Shanghai",
+  "scope": "Completed SFT v2 experiments only",
+  "publish_paths": [
+    "README.md",
+    "reports/README.md",
+    "docs/sft/"
+  ],
+  "exclude_from_this_publication": [
+    "docs/grpo/",
+    "models/",
+    "datasets/",
+    "outputs/",
+    "results/"
+  ],
+  "no_new_training": true,
+  "figures": "Redrawn from all original trainer_state loss records",
+  "training_points": 306,
+  "validation_points": 6,
+  "test_counts": {
+    "Original": 96,
+    "A": 111,
+    "B": 127
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "8e5b2f19b1957dc1b75c1ba7f4f13ed1d076dcc22736dc1b48d7ab639f0366a9",
+      "bytes": 12006
+    },
+    {
+      "path": "assets/sft_loss.alignment.json",
+      "sha256": "4a667c0a973089fa1f5c9332c31e6d73d613643c1d7a8e07df2bcde435303ea7",
+      "bytes": 1607
+    },
+    {
+      "path": "assets/sft_loss.alignment.svg",
+      "sha256": "d17d0b893ea9eaf66d5654918f10cea1b17d79b90a5e788e6de7f9a8cbd66816",
+      "bytes": 731
+    },
+    {
+      "path": "assets/sft_loss.pdf",
+      "sha256": "d842677a03985c38a915aff47b09de24d22a2e720fab6fd31bf0b1882e88139f",
+      "bytes": 29898
+    },
+    {
+      "path": "assets/sft_loss.png",
+      "sha256": "73a7d0fded30ead9de04a95bf00e946a25f24b3fc19c71bcf450cd04915bc852",
+      "bytes": 503446
+    },
+    {
+      "path": "assets/sft_loss.svg",
+      "sha256": "01a856f8a2449de68a2ffdc5bc1b2136c289703861abfb02c2010674d0b53f25",
+      "bytes": 31276
+    },
+    {
+      "path": "data/figure_contract.json",
+      "sha256": "e234369e075c66f97837f7ce3a1f80693469231f6ad8dc1f2e3a30068a12be5a",
+      "bytes": 1333
+    },
+    {
+      "path": "data/source_hashes.json",
+      "sha256": "d6a0ac63cf7a0832598ff5d0db88447306b3edf229bf4d1374d7d5b637710a15",
+      "bytes": 1775
+    },
+    {
+      "path": "data/summary.json",
+      "sha256": "fb4676db271947005063ff25b96eb793cb69e01864bfc8fec42b50e03258bb1f",
+      "bytes": 2799
+    },
+    {
+      "path": "data/test_by_topic.csv",
+      "sha256": "7e1b325fdf828d983753eee4f42abaccb96e03f77ac8c57aa0371c1ca91a59df",
+      "bytes": 202
+    },
+    {
+      "path": "data/test_results.csv",
+      "sha256": "0b032be5bccd81be0674d28598c043878b6af38bb5f52f23a3b7e98050e05946",
+      "bytes": 331
+    },
+    {
+      "path": "data/train_A.csv",
+      "sha256": "925b6fabf745dcbac58dab421268ff76f314da11dab25d5f34b188b3b7042d03",
+      "bytes": 10993
+    },
+    {
+      "path": "data/train_B.csv",
+      "sha256": "2e40d004c3520a35446e9990fd55413cc0176903b376b6d06c3f0e384d0a2afc",
+      "bytes": 11006
+    },
+    {
+      "path": "data/validation_A.csv",
+      "sha256": "e6d44ab34ba6cb973922e95e3ef4c26bb3b8bead7bd0fd3ef12aa1875f3efb4f",
+      "bytes": 107
+    },
+    {
+      "path": "data/validation_B.csv",
+      "sha256": "fc6f805691bc81df9de4dd0fdda5a51171b54bb526b510cdb847c5bf6d0fb00f",
+      "bytes": 106
+    },
+    {
+      "path": "plot_curves.py",
+      "sha256": "7e7eda762e5fab621aa4528e3b312bbf39377a7f424057d014caa82473641745",
+      "bytes": 4614
+    },
+    {
+      "path": "qa/README.md",
+      "sha256": "3bab1e0603d8035d169566c147a563029dc5bd37f6943195c5a62ca752516958",
+      "bytes": 1376
+    },
+    {
+      "path": "qa/collisions.json",
+      "sha256": "916e7bc6e3f98a13d5a7252f43b9b79b543fd6813f76f7e16608bfa6eeee153e",
+      "bytes": 495
+    },
+    {
+      "path": "qa/pdf_text.json",
+      "sha256": "d2309c93eac9bac33d046b2d1787fa81e4551740d16abfaac59d185a91937240",
+      "bytes": 215
+    },
+    {
+      "path": "qa/source.json",
+      "sha256": "dae0b0515c430ad2d5fa712af7dd8ab4eeda0acaa5a362d1d9fa55e6e62d9738",
+      "bytes": 3846
+    }
+  ]
+}

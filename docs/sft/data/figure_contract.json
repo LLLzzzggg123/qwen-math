@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-26",
+  "backend": "python",
+  "destination": "GitHub experiment documentation, not journal submission",
+  "question": "Did process-supervised SFT optimize the reference response on train and validation?",
+  "claim": "Both LoRA configurations reduce training loss and validation loss; the three validation measurements approach a plateau. This does not by itself prove generation quality or absence of overfitting.",
+  "archetype": "quantitative grid",
+  "panels": {
+    "a": "Optimization on 153 logged training steps per run; all raw points and trailing seven-step mean",
+    "b": "Reference-response generalization on the original 112 validation samples; three actual measurements per run"
+  },
+  "n": {"training_steps_per_run": 153, "validation_measurements_per_run": 3, "seeds": 1},
+  "uncertainty": "No seed or population confidence intervals; optimizer steps are not independent replicates",
+  "geometry": {"width_mm": 183, "height_mm": 90, "minimum_font_pt": 7},
+  "exports": ["PNG 600 dpi web preview", "PDF editable text", "SVG editable text"],
+  "qa": ["render-time axes alignment", "PDF glyph-size audit", "PDF collision audit", "panel-by-panel inspection"],
+  "data_policy": "All 153 training values and all three validation values retained. No model generation, training or dataset modification."
+}

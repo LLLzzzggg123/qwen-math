@@ -1,0 +1,17 @@
+{
+  "sources": {
+    "models/adapters/visualmath/qwen3vl4b_m3cot_cot_v2_a_r8/trainer_state.json": "5845dfad05429c43620982d3415ead1c81c6fcdbc70aa9400d03b77f62b874fb",
+    "models/adapters/visualmath/qwen3vl4b_m3cot_cot_v2_a_r8/adapter_config.json": "ec64f5a9fdd006f5b7e3a9738e94aa4153c491b10e98d89d438d45ff62400ef0",
+    "models/adapters/visualmath/qwen3vl4b_m3cot_cot_v2_a_r8/train_results.json": "5962d8b817739bebdb1fb83ec4361d679d6b41548d4044f9dcc0f7d26a9581c5",
+    "models/adapters/visualmath/qwen3vl4b_m3cot_cot_v2_b_r16/trainer_state.json": "518bb39bc79ad930c2c669232211f48b99c3ffedad20273d4fb4e38a01db3c4f",
+    "models/adapters/visualmath/qwen3vl4b_m3cot_cot_v2_b_r16/adapter_config.json": "a19878a4628fe42cb98a48f0ed3f8dd03e65ae4d71dbba64b1ca6c5ed094c0c9",
+    "models/adapters/visualmath/qwen3vl4b_m3cot_cot_v2_b_r16/train_results.json": "82edb7bd5c291a5635a7c2ae9cbca94cdf8b847f1f0bc35065d773ab6bff7763",
+    "results/visualmath/sft/m3cot/v2_ab_review/comparison.json": "51ec01fc88d3b7e69b4a2f64c89f63de19d6dd2ca66c93227afa4680c54efb98",
+    "configs/visualmath/sft/llamafactory_m3cot_v2_a_r8.yaml": "b94a890e9bfa785e5fe697e40d892543db8d35d023dd79124d9c3d1633de0891",
+    "configs/visualmath/inference/llamafactory_m3cot_v2_a_r8_4b.yaml": "36b11f94df8006a017db0c65e0b4947a0ad203019ec415a060564ab4f54e5843",
+    "configs/visualmath/sft/llamafactory_m3cot_v2_b_r16.yaml": "701eac0981a436cc2105a10f474f70755aaddab2242aa4abe5ed4a6ae196541b",
+    "configs/visualmath/inference/llamafactory_m3cot_v2_b_r16_4b.yaml": "d2a49ba828355c6c50f549e7dae71f6ca4659095fcb36a085bb1e730a195b7bb",
+    "datasets/processed/visualmath/sft/llamafactory_cot_v2/manifest.json": "0026583949a4f599a8ea06bbe6ac6e861a01936c51fe036c6d09b0f080b249d7"
+  },
+  "all_paths_project_relative": true
+}

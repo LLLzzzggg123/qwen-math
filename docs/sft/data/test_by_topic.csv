@@ -1,0 +1,10 @@
+model,topic,total,correct
+Original,algebra,140,62
+Original,geometry,80,29
+Original,theory,21,5
+A,algebra,140,61
+A,geometry,80,40
+A,theory,21,10
+B,algebra,140,68
+B,geometry,80,50
+B,theory,21,9

@@ -1,0 +1,4 @@
+model,lora_rank,lora_alpha,correct,total,accuracy,parse_success_rate,parsed_incorrect,format_or_missing,truncation_rate
+Original,0,0,96,241,0.3983402489626556,0.8049792531120332,98,47,unknown
+A,8,16,111,241,0.4605809128630705,0.8008298755186722,82,48,unknown
+B,16,32,127,241,0.5269709543568465,0.8298755186721992,73,41,unknown

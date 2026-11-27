@@ -24,13 +24,32 @@ v1 的 95/241 → 119/241 分数作为原协议记录保留，不能直接混入
 完整字段检查、5 个原始/注册样本、实际 Loss Mask 和改进计划见 [本轮复核](reports/sft_full_v1_review.md)。
 
 32 条过拟合实验已运行但未达到稳定记忆；500 条子集保留，未单独执行该轮实验。
-DPO/GRPO 和 vLLM 性能优化尚未正式开展，下一步先复核错转对、对转错样本及格式问题。
+GRPO 仍在研究与奖励验收阶段，尚未调好，未证明稳定超越 SFT；本次先展示 SFT 过程与结果。
+vLLM 已有逐步部署教学 Notebook；DPO 正式对照、vLLM 性能优化和 verl 分布式实验尚未完成。
+
+## SFT 过程与结果
+
+本次优先展示已完成的 [SFT 实验记录](docs/sft/README.md)，包括数据审计与转换、参考推理监督、
+Teacher Forcing、Loss Mask、LoRA 位置和参数、A/B 训练与验证曲线，以及原始模型的同协议对照。
+
+| 内容 | 链接 |
+| --- | --- |
+| 完整实验过程、配置与结论 | [SFT 实验记录](docs/sft/README.md) |
+| 原始训练与验证数值 | [小型 CSV / JSON](docs/sft/data/) |
+| 曲线可编辑版 | [PDF](docs/sft/assets/sft_loss.pdf) / [SVG](docs/sft/assets/sft_loss.svg) |
+
+![SFT A/B训练与验证Loss](docs/sft/assets/sft_loss.png)
+
+两组均训练153步；浅线为全部训练记录，深线为后向7步均值，右图仅连接三次实际验证。
+SFT B 验证交叉熵为 0.502824 → 0.476732 → 0.474812，测试准确率为52.70%，比原始模型提高12.86个百分点。
+这支持当前任务的改善，不等于已证明无过拟合或视觉理解全面提升。图片与小型数值文件随文档保存，GitHub无需访问服务器本地目录。
 
 ## 日常入口
 
 | 内容 | 使用说明 |
 | --- | --- |
 | 当前报告、资源与审计 | [报告索引](reports/README.md) |
+| SFT 过程、Loss 与测试结果 | [SFT 实验记录](docs/sft/README.md) |
 | LlamaFactory 环境与网页 | [环境与启动](reports/llamafactory_environment.md) |
 | SFT 数据、完整配置与划分 | [过程监督数据](reports/llamafactory_m3cot_cot.md) |
 | 测试集注册、前后评测命令 | [测试集与评测](reports/llamafactory_m3cot_test.md) |
@@ -39,6 +58,7 @@ DPO/GRPO 和 vLLM 性能优化尚未正式开展，下一步先复核错转对�
 | 图文输入、前向传播、生成与判分 | [教学 Notebook](notebooks/visualmath/00_baseline.ipynb) |
 | ms-swift GRPO：采样、奖励、Loss 与一次更新 | [GRPO 教学 Notebook](notebooks/visualmath/02_grpo_one_step.ipynb) |
 | ms-swift 正式 GRPO：配置、启动、日志与恢复 | [GRPO 训练说明](configs/visualmath/grpo/README.md) |
+| vLLM 部署与性能实验 | [部署入口](deploy/README.md) |
 | Notebook 内核选择 | [Notebook 说明](notebooks/README.md) |
 | Git 管理 | [Git 工作流程](reports/git_workflow.md) |
 
@@ -65,6 +85,7 @@ GRPO 教学 Notebook 使用 `envs/vlm-rl`，`envs/vlm-infer` 用于 vLLM 研究�
 | 实验配置 | `configs/visualmath/{model,sft,dpo,grpo,inference}/` |
 | 算法与评测代码 | `src/visualmath/{data,eval,rewards,profiling}/` |
 | 教学 Notebook、命令入口 | `notebooks/visualmath/`、`scripts/visualmath/` |
+| 模型部署与性能实验设计 | `deploy/` |
 | 预测与实验结果 | `results/visualmath/{baseline,sft,dpo,grpo,inference}/` |
 | 启动和监控日志 | `outputs/logs/visualmath/` |
 | 当前报告、revision 和哈希清单 | `reports/`、`manifests/` |
@@ -72,7 +93,8 @@ GRPO 教学 Notebook 使用 `envs/vlm-rl`，`envs/vlm-infer` 用于 vLLM 研究�
 数据源为 M3CoT、MMK12、Geometry3K、MathVista、MathVerse；不同来源没有直接合并。
 数据统计、许可证和泄漏风险分别见 [数据审计](reports/data_audit.md)、
 [资源清单](reports/visualmath_resources.md)；训练排除项见 `manifests/visualmath_exclusions.json`。
-数学 test 241 题只用于独立评测，不参与训练、偏好对、奖励构造或超参数选择。
+数学 test 241 题未并入训练、偏好对或奖励标签构造；但已被多次查看，属于探索性评测，
+不能再称为未接触的最终盲测，也不能排除观察结果对后续研究选择的影响。
 
 旧答案监督数据 `sft/llamafactory/`、纯文本模型和数据、历史预测与版本清单均保留；
 后续主线只使用多模态数据。历史实验摘要放回对应 `results/`，过时计划和验收报告已清理。
