@@ -1,7 +1,11 @@
 # LLM Post-training & Inference Optimization Lab
 
-当前主线：使用 Qwen3-VL 与带图数学题学习 Baseline → SFT → DPO → GRPO → vLLM 推理优化。
-实验以理解并修改 Loss、Reward、训练循环和推理实现为目标，保留手写代码与教学 Notebook。
+## 项目意义
+
+用 Qwen3-VL-4B 解带图数学题，研究两件事：给模型示范解题过程能带来多大提升？在这个基础上，按答案、输出重复和读图事实给回答打分，还能改善什么？
+
+- **实验发现。** 在同一套 241 道 M3CoT 数学题和判分协议下，过程监督 SFT 将准确率从 **39.83% 提高到 52.70%**，多答对 31 题。全量 GRPO 对照中，视觉奖励让原本同分的 298 组回答中有 **115 组**拉开分差。加视觉奖励的版本在测试集上比对照组多答对 3 题，配对置信区间跨过零，准确率差异仍属探索性结果。
+- **学习价值。** 项目提供教学 Notebook 和实验代码，可以跟着一条图文样本看哪些 Token 参与 SFT Loss、LoRA 更新哪些参数，再看同一道题的多条回答如何通过奖励形成组内优势，最后用 vLLM 部署并发出图文请求。 [SFT 实验记录](docs/sft/README.md) · [GRPO 单步 Notebook](notebooks/visualmath/02_grpo_one_step.ipynb) · [vLLM 部署 Notebook](notebooks/visualmath/03_vllm_deployment.ipynb)
 
 ## 当前进度
 
