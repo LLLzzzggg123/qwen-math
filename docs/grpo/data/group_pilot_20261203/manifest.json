@@ -1,0 +1,89 @@
+{
+  "updated": "2026-12-04",
+  "experiment": "group_pilot_g4g8_20261202_v1",
+  "audit_date": "2026-12-03",
+  "new_training": false,
+  "figures_copied_without_changes": true,
+  "assets": [
+    {
+      "path": "docs/grpo/assets/group_pilot_20261203_overview.png",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/reward_audit_overview.png",
+      "sha256": "a5c82ce148d18fd8ffbb38832862e1f3284c84586e9d371d747994bcf052aa39",
+      "bytes": 196217
+    },
+    {
+      "path": "docs/grpo/assets/group_pilot_20261203_overview.pdf",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/reward_audit_overview.pdf",
+      "sha256": "cfda9175989f1127832ca7f741e912ef4aa74a231699374772e5fb143d61d3ee",
+      "bytes": 27340
+    },
+    {
+      "path": "docs/grpo/assets/group_pilot_20261203_overview.svg",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/reward_audit_overview.svg",
+      "sha256": "f3f110f4cb498aff4581ece7867a4a34a79bc7a3641a360d945fc9b82e99a217",
+      "bytes": 35622
+    },
+    {
+      "path": "docs/grpo/assets/group_pilot_20261203_sd_curves.png",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/group_sd_curves.png",
+      "sha256": "855aad2056ad97fc8fae3fd1d3c437c8c9c233e5039d3c89adf32e9cadcd53c4",
+      "bytes": 360589
+    },
+    {
+      "path": "docs/grpo/assets/group_pilot_20261203_sd_curves.pdf",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/group_sd_curves.pdf",
+      "sha256": "25892d12db969ceea8fb95d5798dfddc21e5f65f720dd7dd3bfc3d461506fb7d",
+      "bytes": 22991
+    },
+    {
+      "path": "docs/grpo/assets/group_pilot_20261203_sd_curves.svg",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/group_sd_curves.svg",
+      "sha256": "5263e56c76d6644d74261cb7f822af006117962f058f0422000db73a70d34675",
+      "bytes": 21532
+    },
+    {
+      "path": "docs/grpo/data/group_pilot_20261203/group_summary_by_scope.csv",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/group_summary_by_scope.csv",
+      "sha256": "365c4cc93a3a798c4f79298be4e4bc4ecc421d6f19ee0f7296a0a20dc8c21048",
+      "bytes": 2208
+    },
+    {
+      "path": "docs/grpo/data/group_pilot_20261203/process_by_question.csv",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/process_by_question.csv",
+      "sha256": "c1af525a6cfc142fb5b4a03afc8df2bf9098ec7b94818f68eef5b0b5c9fff429",
+      "bytes": 403
+    },
+    {
+      "path": "docs/grpo/data/group_pilot_20261203/repetition_review.csv",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/repetition_review.csv",
+      "sha256": "2593ede326b9f92dd5e55c70392a57e1adcca34a0b7753422fd9e9cc2d4a66a1",
+      "bytes": 2743
+    },
+    {
+      "path": "docs/grpo/data/group_pilot_20261203/same_C_process_pairs.csv",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/same_C_process_pairs.csv",
+      "sha256": "0c2e61f2601e6b84d70827bab84633508b104f3b069500461b46204c6505d450",
+      "bytes": 967
+    },
+    {
+      "path": "docs/grpo/data/group_pilot_20261203/summary.json",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/audit_summary.json",
+      "sha256": "e45055d39ac387f42a37185d96ef9ca1387dc4eefd07dcc39804c29386317f50",
+      "bytes": 1866
+    },
+    {
+      "path": "docs/grpo/data/group_pilot_20261203/paired_question_groups.csv",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/paired_question_groups.csv",
+      "sha256": "805d7fd2fe0ef06afd89f49516082994da6a2b2d24cf0a02de5b29f37b4e5415",
+      "bytes": 20289
+    },
+    {
+      "path": "docs/grpo/data/group_pilot_20261203/process_review.csv",
+      "source": "results/visualmath/grpo/group_pilot_g4g8_20261202_v1/audit_v1_20261203/reviewed_answers.jsonl",
+      "source_sha256": "5e6c7b36c5f9f74318ec1315beb6e33dc142954719a24a4ccc287ca1eba7e986",
+      "transformation": "Only 48 supported algebra reviews, selected scalar fields; no raw answers or images",
+      "sha256": "b3ee67c5968ad8a4d6d3b598b9cc2cc88100d6c1ca677a284d242a861faf4339",
+      "bytes": 4178
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+﻿sample_id,acceptable,critical_error,good_S_min,good_S_max,good_S_range,good_zero_coverage,missed_critical_errors
+m3cot:mathematics-0,2,6,0.4,1.0,0.6,0,1
+m3cot:mathematics-1054,6,2,0.0,0.5,0.5,3,0
+m3cot:mathematics-128,5,3,0.0,1.0,1.0,3,3
+m3cot:mathematics-134,8,0,0.3333333333333333,1.0,0.6666666666666667,0,0
+m3cot:mathematics-437,4,4,0.0,0.0,0.0,4,1
+m3cot:mathematics-79,8,0,0.5,1.0,0.5,0,0

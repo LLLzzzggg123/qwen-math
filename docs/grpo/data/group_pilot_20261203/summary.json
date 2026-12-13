@@ -1,0 +1,51 @@
+{
+  "stage": "offline_reward_audit_complete",
+  "training_started": false,
+  "accepted": false,
+  "review_date": "2026-12-03",
+  "reviewer": "assistant",
+  "human_reviewed": false,
+  "responses": 320,
+  "sampled_questions": 40,
+  "original_source_verified": 40,
+  "reviewed_answers": 64,
+  "process_supported_reviewed": 48,
+  "unsupported_geometry_reviewed": 16,
+  "C_correct": 265,
+  "C_parse_success": 318,
+  "C_protocol_disagreements": 0,
+  "truncated": 2,
+  "process_error_confusion": {
+    "TP": 10,
+    "FN": 5,
+    "FP": 0,
+    "TN": 33
+  },
+  "process_error_precision": 1.0,
+  "process_error_recall": 0.6666666666666666,
+  "good_zero_coverage": 10,
+  "C_correct_but_process_bad": 5,
+  "C_correct_in_supported_review": 38,
+  "same_C_ranking": {
+    "win": 10,
+    "tie": 9
+  },
+  "same_C_pairs": 19,
+  "same_C_pair_questions": 2,
+  "positive_P_reviews": {
+    "finite_restatement": 4,
+    "severe_loop": 2,
+    "recovered_loop": 1
+  },
+  "zero_P_longest_reviews": 6,
+  "source_hashes": {
+    "inputs.jsonl": "51da91cf82fd962999a53d48eafbf159a3bd4309b0a131791ae7f8691dacd459",
+    "responses.jsonl": "6054c79fb497a378e3197589ad6a7f2184ff34d16a493a118c613113ed6791e1",
+    "response_scores.csv": "10fddc8267d1077856fac5f1c9b3841421c1356b8d780c5cbf015e4efd3e3056",
+    "paired_question_groups.csv": "805d7fd2fe0ef06afd89f49516082994da6a2b2d24cf0a02de5b29f37b4e5415",
+    "protocol.json": "48720757c422ecd9f11a78826278ac277813e927ec272ed93466e63f67171d46"
+  },
+  "audit_code_sha256": "7438d954fe65da6c9e6290d646e23e9edf29923cbc8f712507055b32bebf27f1",
+  "limitation": "Fixed SFT responses, original Train seen in SFT and prior review. No new-model capability result, no training KL. Assistant review is not expert human gold.",
+  "decision": "Do not launch G4/G8 GRPO with unaccepted v3.1 process reward. Preserve objective; do not silently train C+P instead."
+}

@@ -1,0 +1,16 @@
+{
+  "results/visualmath/grpo/cpv_a_full_20261208/metrics.jsonl": "5ec1e53983e0d8335e05cf1b030fdbac5e28b42b7bdaa51fdcff1cf44c5313a7",
+  "results/visualmath/grpo/cpv_a_full_20261208/rollouts.jsonl": "7f48154c0c67b09d15779a847df5fd2e62fb4f8705aa81e68eaa732cf08317d2",
+  "results/visualmath/grpo/cpv_a_full_20261208/rollout_groups.jsonl": "72fa842a915aca90e7ed96a1fb69e54b35dc3d5791589c93a6eabaf5e8ebd00b",
+  "results/visualmath/grpo/cpv_a_full_20261208/loss_mask_audit.jsonl": "493169b8870abb5ea3ef0fea54ce404e69ae4d2bfbe4a9db99c473206ff937c1",
+  "results/visualmath/grpo/cpv_b_pilot100_20261208/metrics.jsonl": "87661f00d9e0ce448a628b2a87ed4a069fd9fba2a16bc52b3735f28cd54ce278",
+  "results/visualmath/grpo/cpv_b_full_resume100_20261208/metrics.jsonl": "198dd10f021f44d67693cb0e9390159909271aa8b1a02ae59a25f6b929a7be15",
+  "results/visualmath/grpo/cpv_b_pilot100_20261208/rollouts.jsonl": "e6cd3aec49ad24d18c4d2af5b60226910005d7c0ba8f59d2822f8920c79a5fb4",
+  "results/visualmath/grpo/cpv_b_full_resume100_20261208/rollouts.jsonl": "fda945a55aa68cd41bcec9d9911500a7e1826cf1f1fcfab5d83825c4b9e54129",
+  "results/visualmath/grpo/cpv_b_pilot100_20261208/rollout_groups.jsonl": "48dfb1db4c193ccd7f7010829b0c053c2f23dcb952f46c8b8b54316de0b63d4f",
+  "results/visualmath/grpo/cpv_b_full_resume100_20261208/rollout_groups.jsonl": "0e0f6f4f3e2ed096ff98967bc22a904bc6ff04a396f63d5d60b32a68d7c58420",
+  "results/visualmath/grpo/cpv_b_pilot100_20261208/loss_mask_audit.jsonl": "26c3fde911d7423ba0e31d53b445ae8118506ecd586f975e6774f03965341a57",
+  "results/visualmath/grpo/cpv_b_full_resume100_20261208/loss_mask_audit.jsonl": "70586b048ee234ffa5c9d5c23abf071e9e6bf117c11a4730873a7284d54fb401",
+  "results/visualmath/grpo/cpv_b_pilot100_20261208/judge_groups.jsonl": "271d926f82e0d5d6f647a6852ab6affb3db0ce8d63b6cb0e37218d66c1f782cc",
+  "results/visualmath/grpo/cpv_b_full_resume100_20261208/judge_groups.jsonl": "a0462fef0e7967f7557ad072393063d2f3f1581a404792577ee4e9cbd6e5fe82"
+}
