@@ -14,7 +14,7 @@
 ## 当前主线：LlamaFactory
 
 当前已完成 4B 的 812 条数学 CoT SFT、112 条验证及 241 条独立测试的原始/SFT 对照。
-最新结果为 39.42% → 49.38%，详见 [结果报告](../../reports/llamafactory_m3cot_full_v1_comparison_out4096_b4.md)。
+v1 结果为 39.42% → 49.38%，详见 [v1 SFT 专项复核](../../reports/sft_full_v1_review.md)。
 
 | 入口 | 用途 |
 | --- | --- |
@@ -106,16 +106,16 @@ SFT 注册转换器为 `src.visualmath.data.convert_sft`，独立测试集转换
 `train_reward_grpo.py`：96道已审核Train的A/B训练，复用ms-swift正式GRPO循环。
 `run_reward_experiment.py`：训练退出后同卡调用LlamaFactory进行共同32题验证。
 `check_reward_v3.py`检查奖励实现和框架元数据隔离；`score_reward_validation.py`汇总新协议逐题结果。
-标注、参数、运行路径见[执行报告](../../reports/reward_v3_training.md)。旧GRPO训练入口与旧结果保留。
+训练设置和结果见 [历史 GRPO 训练复盘](../../reports/grpo_training_review_20261117.md)。
 
 `evaluate_reward_val64.py`：复用SFT B/旧A/旧B，串行LlamaFactory评共同64道细粒度Val，不训练。
 先用`--prepare-only`固定数据/权重/配置，随后`--execute`；每模型加载前检查指定GPU空闲，
 并自动生成旧32/新增32/完整64的分项指标与翻转题。已有任务运行时不要重复启动。
-[当前任务与结果位置](../../reports/reward_v3_val64_comparison.md)。
+已运行任务的明细保存在工作区的 `reports/reward_v3_val64_comparison.md`。
 
 
 ### 无新增标注的全量GRPO（N1/N2）
 
 `run_no_annotation_grpo.py`管理812题训练、退出后LF完整112Val、每30分钟本地进度记录；`score_no_annotation_validation.py`严格判分并汇总共同起点/N1/N2。
 `check_no_annotation_rewards.py`验收循环检测及官方奖励分发。正式训练循环仍复用`train_grpo.py`和ms-swift。
-[配置与启动记录](../../reports/grpo_no_annotation_full_plan.md)。
+[N1/N2 配置与结果](../../reports/grpo_training_review_20261117.md#n1循环惩罚过滤截断)。

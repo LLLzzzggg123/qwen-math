@@ -80,4 +80,4 @@ P2在MathVerse少截断20题（−2.54个百分点）、平均输出少约7.20%�
 - [正式配置](../configs/visualmath/inference/cross_dataset/v1/)
 - [逐题预测、Token/EOS及判分](../results/visualmath/cross_dataset/v1/)
 
-本轮没有证据证明P2稳定超越SFT B。MathVista基本持平；MathVerse的判题覆盖需先完善。如果补充判题协议，应在开发集制定并冻结，对两模型同批既有输出一起重计分、另存v2，保留本次v1。完整结论见[最终实验总结](final_experiment_summary.md)。
+本轮没有证据证明 P2 稳定超越 SFT B。MathVista 基本持平，MathVerse 的判题覆盖需先完善。如果补充判题协议，应在开发集制定并冻结，对两模型同批既有输出一起重计分，另存为 v2，保留本次 v1。训练对照见 [P1/P2 过程奖励实验](grpo_process_p1_p2.md)。

@@ -1,7 +1,7 @@
 # LlamaFactory 环境与使用说明
 
 更新：2026-10-28。当前已完成 4B 全量 LoRA SFT 和 241 题前后对照，结果见
-[最新报告](llamafactory_m3cot_full_v1_comparison_out4096_b4.md)。旧的一次性验收过程不再作为当前状态描述。
+[v1 SFT 专项复核](sft_full_v1_review.md)。后续完整图文协议的结果见 [v2 测试对照](llamafactory_m3cot_v2_ab_comparison_out4096_b4.md)。
 
 ## 环境与固定版本
 

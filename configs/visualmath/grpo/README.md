@@ -122,7 +122,7 @@ Validation 的 `eval_reward` 是带随机采样的选项奖励，不等于此前
 
 ## 教学与扩展
 
-实验方案见 [ms-swift GRPO 实验方案](../../../reports/visualmath_grpo_plan.md)。
+实际训练配置与结果见 [GRPO A/B 全量训练报告](../../../reports/grpo_cpv_full_training_20261209.md)。
 当前先用 [02_grpo_one_step.ipynb](../../../notebooks/visualmath/02_grpo_one_step.ipynb)
 逐格完成最小教学更新，使用 `vlm-rl`，默认物理 GPU 3、单卡 Transformers Rollout。
 Notebook 包含实际框架调用、手算核对、冻结参考及参数变化检查；已通过 CPU 微型模型集成检查。

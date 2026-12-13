@@ -72,7 +72,7 @@ CPU 配置解析、完整输入与标签分离检查见 `manifests/llamafactory-
 两份配置除了 adapter 和输出目录外一致：241 道数学 test、有图输入、贪婪生成、
 最大新生成 4096、预处理上限 4096、Batch 4、相同模板和图像预算，且明确不训练。
 运行命令见 [测试集说明](../../../reports/llamafactory_m3cot_test.md)，
-已完成的对照结果见 [报告](../../../reports/llamafactory_m3cot_full_v1_comparison_out4096_b4.md)。
+已完成的对照结果见 [v1 SFT 专项复核](../../../reports/sft_full_v1_review.md)。
 
 ## 手写与教学协议
 

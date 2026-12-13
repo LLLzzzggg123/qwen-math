@@ -36,7 +36,25 @@
 !/results/visualmath/*/summary.json
 !/results/visualmath/*/README.md
 /results/profiles/
-/reports/visualmath_baseline_error_review.csv
+# 仅发布报告索引列出的文档。草稿与历史明细留在工作区。
+/reports/*
+!/reports/README.md
+!/reports/cross_dataset_evaluation_report.md
+!/reports/data_audit.md
+!/reports/git_workflow.md
+!/reports/grpo_cpv_full_training_20261209.md
+!/reports/grpo_cpv_visual_fact_reaudit_20261207.md
+!/reports/grpo_full_visual_facts_20261207.md
+!/reports/grpo_perception_r1_ablation_20261207.md
+!/reports/grpo_process_p1_p2.md
+!/reports/grpo_training_review_20261117.md
+!/reports/llamafactory_environment.md
+!/reports/llamafactory_m3cot_cot.md
+!/reports/llamafactory_m3cot_test.md
+!/reports/llamafactory_m3cot_v2_ab_comparison_out4096_b4.md
+!/reports/sft_full_v1_review.md
+!/reports/visualmath_environment_3_2.md
+!/reports/visualmath_resources.md
 /outputs/checkpoints/*
 !/outputs/checkpoints/visualmath/
 /outputs/checkpoints/visualmath/*

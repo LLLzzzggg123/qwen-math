@@ -47,7 +47,7 @@
 本轮为了沿用实际训练设置，配对评测均使用 `qwen3_vl`。该模板会触发 Instruct 模型
 优先使用 `_nothink` 的提示，不等于加载了 Thinking 版模型；后续模板实验需单独记录。
 每轮验证 Loss 为 0.5558 → 0.4898 → 0.4858。原始/SFT 测试准确率为
-39.42% → 49.38%，见 [完整对照报告](llamafactory_m3cot_full_v1_comparison_out4096_b4.md)。
+39.42% → 49.38%，见 [v1 SFT 专项复核](sft_full_v1_review.md)。
 
 模型、实际参数、Loss 曲线和训练日志位于
 `models/adapters/visualmath/qwen3vl4b_m3cot_cot_full_v1/`。

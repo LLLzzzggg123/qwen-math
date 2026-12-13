@@ -332,4 +332,4 @@ N2实测：全程平均Loss=0.00005228；beta×平均KL=0.00005207，二者量�
 
 曲线为内部研究复盘图，不作投稿合规声明。布局、PDF文字及碰撞审查记录单独保存在输出qa目录。
 
-其他依据：[原训练与评测总表](experiment_results_overview.md)、[P1/P2详细验收](grpo_process_p1_p2.md)、[最终结论](final_experiment_summary.md)。
+相关实验见 [P1/P2 过程奖励](grpo_process_p1_p2.md)、[跨数据集评测](cross_dataset_evaluation_report.md) 和 [后续 GRPO A/B 全量对照](grpo_cpv_full_training_20261209.md)。
