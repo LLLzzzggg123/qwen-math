@@ -17,13 +17,16 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--config',type=Path,required=True)
     p.add_argument('--expected-gpu-uuid',required=True)
+    p.add_argument('--preflight',type=Path,help='可选的同协议输入校验记录')
     cli=p.parse_args()
     import yaml
     cfg=yaml.safe_load(cli.config.read_text())
     assert cfg['do_predict'] and not cfg['do_train'] and not cfg.get('do_eval',False)
     assert cfg['do_sample'] is False and cfg['max_new_tokens']==4096
     assert os.environ['CUDA_VISIBLE_DEVICES']==cli.expected_gpu_uuid
-    data=json.loads((Path(cfg['dataset_dir'])/(cfg['eval_dataset']+'.json')).read_text())
+    directory=Path(cfg['dataset_dir'])
+    registered=json.loads((directory/'dataset_info.json').read_text())
+    data=json.loads((directory/registered[cfg['eval_dataset']]['file_name']).read_text())
     if cfg.get('max_samples',100000)<len(data):data=data[:cfg['max_samples']]
     output=Path(cfg['output_dir']);output.mkdir(parents=True,exist_ok=True)
     target=output/'generation_trace.jsonl'
@@ -34,7 +37,8 @@ def main():
     from llamafactory.train.sft.trainer import CustomSeq2SeqTrainer
     from llamafactory.train.tuner import run_exp
     from src.visualmath.eval.cross_dataset import LOGS
-    expected=json.loads((LOGS/'preflight.json').read_text())['datasets'][cfg['eval_dataset']]['rows']
+    expected=json.loads((cli.preflight or LOGS/'preflight.json').read_text())['datasets'][cfg['eval_dataset']]['rows'][:len(data)]
+    assert [r['id'] for r in data]==[r['sample_id'] for r in expected]
     original_prediction=CustomSeq2SeqTrainer.prediction_step
     cursor=0
 
@@ -87,7 +91,7 @@ def main():
                 ids=padded_response[:eos_index+1] if eos_index is not None else padded_response
                 reason='eos' if eos_index is not None else ('length' if len(ids)==4096 else 'unknown_stop')
                 row=data[start+i]
-                records.append(dict(sample_id=row['id'],dataset=row['dataset'],batch_start=start,
+                records.append(dict(sample_id=row['id'],dataset=row.get('dataset',cfg['eval_dataset']),batch_start=start,
                     prompt_tokens_with_padding=width,input_ids_sha256=hashlib.sha256(json.dumps(before_ids[i]).encode()).hexdigest(),
                     unpadded_input_ids_sha256=expected[start+i]['input_ids_sha256'],
                     image_sha256=row['image_sha256'],response_token_ids=ids,generated_tokens=len(ids),

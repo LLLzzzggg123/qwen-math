@@ -13,7 +13,7 @@
 
 - **答案 `C`**读取最后一条非空行 `FINAL_ANSWER: <字母>`。字母匹配原题外层选项得 1，选错或解析失败得 0。
 - **重复 `P₈`**取三项最大值。第一项基于连续 8 词窗口的重复率，至少生成 128 Token 才激活，重复率 0.20 以内免罚，超过后线性映射到 `[0,1]`。其余两项检查长字符循环与真实生成 Token 周期。
-- **视觉 `V`**用冻结的 Qwen3-32B-AWQ，按 Perception-R1 作者式提示词判断回答是否表达了每条参考事实。`V=支持的事实数 ÷ 该题参考事实数`。事实只送给裁判，策略仍收到原始图文输入和末行格式要求。7 道无可用事实的题照常训练，`V=0`。 奖励实现 `{match[2]}` · [视觉事实审计](grpo_full_visual_facts_20261207.md)
+- **视觉 `V`**用冻结的 Qwen3-32B-AWQ，按 Perception-R1 作者式提示词判断回答是否表达了每条参考事实。`V=支持的事实数 ÷ 该题参考事实数`。事实只送给裁判，策略仍收到原始图文输入和末行格式要求。7 道无可用事实的题照常训练，`V=0`。 奖励实现 `src/visualmath/rewards/cpv_online.py` · [视觉事实审计](grpo_full_visual_facts_20261207.md)
 
 两组都从 **Qwen3-VL-4B-Instruct + SFT B** 独立初始化，参考策略为冻结的同一 SFT B。训练按同一顺序遍历 M3CoT 数学 Train 的 812 道图文题，每题在线采样 4 条，共 3,248 条回答。核对了每一步两组的题目 ID。两组各 1 个 epoch、1 个训练随机种子。 [A/B 逐题配对数据](../docs/grpo/data/cpv_full_20261208/paired_questions.csv)
 
@@ -25,7 +25,7 @@
 | 优化 | GRPO 组内标准化，KL 系数 0.04，clip epsilon 0.2。AdamW，恒定学习率 `1e-6`，梯度裁剪 1.0，启用梯度检查点。 |
 | 长度 | 每条回答最多 2048 Token，输入预算配置 4096，图像预算 1024–589824 像素。`overlong_filter=true`，整条截断回答的直接策略 Loss 被屏蔽。 |
 
-两组先分别完成 16 步 Smoke 和恢复检查，正式训练从同一 SFT B 重新启动。A 在 GPU 2 连续运行，B 在 GPU 3 先跑 100 步，再从 `checkpoint-100` 沿原数据顺序补完 712 步，裁判运行于 GPU 1。训练日志按实际优化步合并，未纳入 Smoke 或暂停等待时间。追加的裁判盲审中，有明确方向的 30 对只排对 12 对，17 对判为并列、1 对排反。B 经确认续跑全量，这次属于探索性对照。 A 配置 `{match[2]}` · B 配置 `{match[2]}` · 冻结盲审结果 `{match[2]}`
+两组先分别完成 16 步 Smoke 和恢复检查，正式训练从同一 SFT B 重新启动。A 在 GPU 2 连续运行，B 在 GPU 3 先跑 100 步，再从 `checkpoint-100` 沿原数据顺序补完 712 步，裁判运行于 GPU 1。训练日志按实际优化步合并，未纳入 Smoke 或暂停等待时间。追加的裁判盲审中，有明确方向的 30 对只排对 12 对，17 对判为并列、1 对排反。B 经确认续跑全量，这次属于探索性对照。 A 配置 `configs/visualmath/grpo/cpv_full_a_20261208.json` · B 配置 `configs/visualmath/grpo/cpv_full_b_20261208.json` · 冻结盲审结果 `results/visualmath/grpo/launches/cpv_full_20261208/gate_result.json`
 
 ## 2. 812 步训练曲线
 
@@ -75,7 +75,7 @@
 | **e · 训练截断率** | 本步达到生成上限而被标记为截断的回答数除以 4。单步点按 25 个百分点变化，深线显示 41 步平均。 | 四条中一条截断就是 `25%`，两条就是 `50%`。全程 A 有 `203/3248` 条，B 有 `174/3248` 条，训练上限为 `2048` Token。 |
 | **f · 有效 Loss Token** | 对四条回答的实际 Loss Mask 求和，单位是 Token/组。开启 `overlong_filter` 时，一条截断回答的生成 Token 对这里的计数贡献为 0。 | 例如三条完整回答分别有 200、300、350 个有效 Token，第四条到 2048 时截断，则这一组有效量是 `850`。A/B 平均每组保留 `1,217.29 / 1,234.18` 个。结合 e、f 可以看较长的生成中有多少真正进入 Loss。 |
 
-第 100 步的竖虚线对应 B 的断点续训，c 面板的横虚线对应梯度裁剪阈值。 [图 2 PDF](../docs/grpo/assets/cpv_full_20261208_health.pdf) · 实际 Loss Mask 审计 `{match[2]}`
+第 100 步的竖虚线对应 B 的断点续训，c 面板的横虚线对应梯度裁剪阈值。 [图 2 PDF](../docs/grpo/assets/cpv_full_20261208_health.pdf) · 实际 Loss Mask 审计 `results/visualmath/grpo/cpv_b_full_resume100_20261208/loss_mask_audit.jsonl`
 
 ### 图 3　总奖励、组内分差和相对优势
 
@@ -111,17 +111,17 @@
 | 框架记录的训练用时 | 14 小时 44 分 | 14 小时 32 分，两段合计 |
 | 策略训练峰值显存（PyTorch allocated） | 14.48 GiB | 14.48 GiB，裁判独立运行 |
 
-**视觉项确实改变了组内训练信号。** 在 B 自己的 812 组中，用相同回答反算 `C−0.10P₈`，298 组会全同分。加入 `V` 后有 **115/298（38.59%）** 组打破并列，剩 183 组全同分。实际第 1 步四条回答都答对、重复惩罚都为 0，裁判对四条回答给出 `[1, 2/3, 1, 1]`，第二条的 Advantage 约为 −1.49，其余约为 +0.50。这个例子显示奖励如何进入更新，排序质量仍受裁判漏判和事实标签误差影响。 首段训练逐步记录 `{match[2]}` · 裁判判定 `{match[2]}`
+**视觉项确实改变了组内训练信号。** 在 B 自己的 812 组中，用相同回答反算 `C−0.10P₈`，298 组会全同分。加入 `V` 后有 **115/298（38.59%）** 组打破并列，剩 183 组全同分。实际第 1 步四条回答都答对、重复惩罚都为 0，裁判对四条回答给出 `[1, 2/3, 1, 1]`，第二条的 Advantage 约为 −1.49，其余约为 +0.50。这个例子显示奖励如何进入更新，排序质量仍受裁判漏判和事实标签误差影响。 首段训练逐步记录 `results/visualmath/grpo/cpv_b_pilot100_20261208/rollout_groups.jsonl` · 裁判判定 `results/visualmath/grpo/cpv_b_pilot100_20261208/judge_groups.jsonl`
 
 **裁判链路覆盖了全部可判题。** 805/805 个有事实组成功判分，7 组按规则置零，裁判故障回退 0 次。成功判分组的 `V` 均值为 **0.82862**，裁判平均 2.14 秒/组，P95 为 4.13 秒/组。排对 12/30 的盲审成绩约束了对该分数的解释，即使 `V` 接近 1，也只能说明裁判判给的事实覆盖率较高。
 
 **本轮观察到 B 较少截断，训练采样正确数少 15 条。** 对同一题比较四条采样中的答对数，B 多的有 234 题，A 多的 233 题，345 题相同。B 的生成均值少 14.06 Token，截断少 29 条，解析成功多 30 条。A/B 分别有 194/202 条触发 `P₈`，其中 163/148 条同时发生截断。两组用的是各自更新中的策略，这些配对数描述训练轨迹。固定权重的结果见第 4 节，跨种子稳定性仍待验证。
 
-**训练末段没有出现奖励持续上升。** 比较各组首末 162 步，A 的 `C` 从 0.551 到 0.560，B 从 0.568 到 0.559。B 的 `V` 从 0.822 到 0.821，保持接近。A/B 的首末阶段平均 KL 分别从 0.000611 增至 0.002140 和从 0.000936 增至 0.001927。全程记录的 Loss、梯度范数和 KL 均为有限值。结束时，两组各有 504 个策略 LoRA 张量发生变化，冻结参考权重与抽查的基础张量通过一致性校验。 A 完成记录 `{match[2]}` · B 完成记录 `{match[2]}`
+**训练末段没有出现奖励持续上升。** 比较各组首末 162 步，A 的 `C` 从 0.551 到 0.560，B 从 0.568 到 0.559。B 的 `V` 从 0.822 到 0.821，保持接近。A/B 的首末阶段平均 KL 分别从 0.000611 增至 0.002140 和从 0.000936 增至 0.001927。全程记录的 Loss、梯度范数和 KL 均为有限值。结束时，两组各有 504 个策略 LoRA 张量发生变化，冻结参考权重与抽查的基础张量通过一致性校验。 A 完成记录 `results/visualmath/grpo/cpv_a_full_20261208/status.json` · B 完成记录 `results/visualmath/grpo/cpv_b_full_resume100_20261208/status.json`
 
 ## 4. M3CoT 验证与测试结果
 
-四项评测于 2026 年 12 月 9 日完成。评测通过 LLaMA-Factory 加载两组的 `final_adapter`，已核对其权重文件 SHA-256 与对应 `checkpoint-812` 一致。使用完整 v2 图文输入、`qwen3_vl_nothink`、贪婪生成、最大新输出 4096 Token、batch 4、图像预算 1024–589824 像素，按末行 `FINAL_ANSWER` 的外层选项判分。两组的题目、金标和实际输入 Token 哈希逐题一致。 A 配置示例 `{match[2]}` · B 配置示例 `{match[2]}`
+四项评测于 2026 年 12 月 9 日完成。评测通过 LLaMA-Factory 加载两组的 `final_adapter`，已核对其权重文件 SHA-256 与对应 `checkpoint-812` 一致。使用完整 v2 图文输入、`qwen3_vl_nothink`、贪婪生成、最大新输出 4096 Token、batch 4、图像预算 1024–589824 像素，按末行 `FINAL_ANSWER` 的外层选项判分。两组的题目、金标和实际输入 Token 哈希逐题一致。 A 配置示例 `results/visualmath/grpo/eval/cpv_20261208/test/a/evaluation.yaml` · B 配置示例 `results/visualmath/grpo/eval/cpv_20261208/test/b/evaluation.yaml`
 
 | 模型 | 权重 | 原始 Validation（112 题） | 原始 Test（241 题） |
 | --- | --- | ---: | ---: |
@@ -136,7 +136,7 @@
 | Val | 9 | 6 | +2.68 个百分点 | −3.57 至 +9.82 个百分点 |
 | Test | 26 | 23 | +1.24 个百分点 | −4.56 至 +6.64 个百分点 |
 
-区间按同一题的 A/B 正误差值做 5000 次配对重采样。Test 的净变化来自代数 **+3 题**（65→68/140）、几何 **+2 题**（49→51/80）、数论 **−2 题**（11→9/21）。两项区间均跨过 0，这轮结果按探索性差异解读。分题型准确率反映答题结果，对读图机制的判断还需要独立核验回答中的视觉事实。 Val 逐题对照 `{match[2]}` · Test 逐题对照 `{match[2]}`
+区间按同一题的 A/B 正误差值做 5000 次配对重采样。Test 的净变化来自代数 **+3 题**（65→68/140）、几何 **+2 题**（49→51/80）、数论 **−2 题**（11→9/21）。两项区间均跨过 0，这轮结果按探索性差异解读。分题型准确率反映答题结果，对读图机制的判断还需要独立核验回答中的视觉事实。 Val 逐题对照 `results/visualmath/grpo/eval/cpv_20261208/val/comparison.json` · Test 逐题对照 `results/visualmath/grpo/eval/cpv_20261208/test/comparison.json`
 
 | 划分 | 模型 | 末行解析成功率 | 实际截断率 | 输出 Token 均值 / P50 / P95 | 预测用时 |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -145,10 +145,14 @@
 | Test | A | 207/241（85.89%） | 34/241（14.11%） | 827.63 / 244 / 4096 | 1 小时 46 分 |
 | Test | B | 204/241（84.65%） | 37/241（15.35%） | 867.30 / 250 / 4096 | 1 小时 54 分 |
 
-截断按真实生成轨迹中「达到 4096 Token 且未生成 EOS」统计，四项均无未知结束原因。Test 上，B 平均多生成 **39.67 Token**，多截断 **3 题**。训练采样时观察到的缩短输出和减少截断，在这套贪婪评测中没有延续。 Val A 指标 `{match[2]}` · Val B 指标 `{match[2]}` · Test A 指标 `{match[2]}` · Test B 指标 `{match[2]}`
+截断按真实生成轨迹中「达到 4096 Token 且未生成 EOS」统计，四项均无未知结束原因。Test 上，B 平均多生成 **39.67 Token**，多截断 **3 题**。训练采样时观察到的缩短输出和减少截断，在这套贪婪评测中没有延续。 Val A 指标 `results/visualmath/grpo/eval/cpv_20261208/val/a/answer_metrics.json` · Val B 指标 `results/visualmath/grpo/eval/cpv_20261208/val/b/answer_metrics.json` · Test A 指标 `results/visualmath/grpo/eval/cpv_20261208/test/a/answer_metrics.json` · Test B 指标 `results/visualmath/grpo/eval/cpv_20261208/test/b/answer_metrics.json`
 
 ## 5. 复现入口
 
 逐步表保留每组 812 行，包含三项原始分及其贡献、组内分差、生成长度、截断、有效 Loss Token、裁判状态与时延。A 的裁判字段留空。汇总文件保存全程与首末 162 步统计，逐题对照表保留两组在同一题上的答对数与截断数。
 
-[逐步曲线 CSV](../docs/grpo/data/cpv_full_20261208/steps.csv) · [配对题目 CSV](../docs/grpo/data/cpv_full_20261208/paired_questions.csv) · [汇总 JSON](../docs/grpo/data/cpv_full_20261208/summary.json) · [来源与 SHA-256](../docs/grpo/data/cpv_full_20261208/sources.json) · 复算与绘图脚本 `{match[2]}`
+- 参数和奖励实现见 [A 配置](../configs/visualmath/grpo/cpv_full_a_20261208.json)、[B 配置](../configs/visualmath/grpo/cpv_full_b_20261208.json)、[奖励函数](../src/visualmath/rewards/cpv_online.py) 和 [ms-swift 插件](../src/visualmath/rewards/cpv_online_plugin.py)。公开配置中的插件路径改为以项目根目录解析，训练参数和奖励权重沿用实跑配置。
+- 实验入口见 [视觉事实准备](../scripts/visualmath/prepare_visual_reward_facts.py)、[训练与续训](../scripts/visualmath/train_grpo.py)、[Smoke 后的启动脚本](../scripts/visualmath/run_cpv_training.py) 和 [Val/Test 评测](../scripts/visualmath/run_cpv_eval.py)。
+- 重新训练需要本地 Qwen3-VL-4B、SFT B LoRA、M3CoT v2 注册数据、ms-swift `484e836d691a52fd8c1723137ee3d64c6e066683` 源码及环境。B 还需要冻结的训练视觉事实、离线提示词校验记录、Perception-R1 源码和本机 Qwen3-32B-AWQ 裁判服务。评测另依赖 LLaMA-Factory、原评测配置和第 812 步 LoRA，日志复算依赖原始训练日志。
+
+[逐步曲线 CSV](../docs/grpo/data/cpv_full_20261208/steps.csv) · [配对题目 CSV](../docs/grpo/data/cpv_full_20261208/paired_questions.csv) · [汇总 JSON](../docs/grpo/data/cpv_full_20261208/summary.json) · [来源与 SHA-256](../docs/grpo/data/cpv_full_20261208/sources.json) · [复算与绘图脚本](../scripts/visualmath/report_cpv_full.py)

@@ -44,8 +44,8 @@
 
 如果进入在线对照，先比较保护版 4 词和 8 词，仅改变这一项。沿用同一个奖励权重、采样、截断和 Loss Mask 设置，重点看未截断的重复、因循环造成的截断以及准确率。同组的负奖励能改变组内归一化，截断回答是否有直接 Policy Loss 由 Mask 决定。本轮只做离线复算，未更新权重。
 
-- 裁判脚本与本地提示词 `{match[2]}`
+- 裁判脚本与本地提示词 `scripts/visualmath/audit_binary_judge.py`
 - [作者原始裁判提示词](https://github.com/tongxiao2002/Perception-R1/blob/c47eaf2a351a29b5644a11f6c7686dd2a9c10ef6/verl/utils/reward_score/math_with_visual.py)
-- 逐项裁判对照 `{match[2]}`
-- 重复惩罚逐条 CSV `{match[2]}`
-- 重复惩罚汇总 `{match[2]}`
+- 逐项裁判对照 `results/visualmath/grpo/cpv_80_20261206/perception_r1_ablation_20261207/judge_comparison.json`
+- 重复惩罚逐条 CSV `results/visualmath/grpo/cpv_80_20261206/perception_r1_ablation_20261207/repetition_by_response.csv`
+- 重复惩罚汇总 `results/visualmath/grpo/cpv_80_20261206/perception_r1_ablation_20261207/repetition_comparison.json`

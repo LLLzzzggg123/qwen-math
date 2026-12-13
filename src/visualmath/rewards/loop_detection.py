@@ -62,12 +62,12 @@ def flatten_ids(response_token_ids):
     return ids
 
 
-def loop_metrics(text, response_token_ids):
+def loop_metrics(text, response_token_ids, *, word_ngram=4):
     """返回三个重复比例和覆盖区间；取最大值P_loop，范围始终为[0,1]。"""
     ids = flatten_ids(response_token_ids)
     words = text.lower().split()
-    total = len(words) - 4 + 1
-    word = 1 - len({tuple(words[i:i+4]) for i in range(total)}) / total if total > 0 else 0.0
+    total = len(words) - word_ngram + 1
+    word = 1 - len({tuple(words[i:i+word_ngram]) for i in range(total)}) / total if total > 0 else 0.0
     config = DETECTOR_CONFIG
     characters = periodic_intervals(text, [1], config['same_char_min_span'], config['same_char_min_span'], ignore_whitespace=True)
     characters += periodic_intervals(text, range(2, config['char_max_period']+1), config['char_min_span'], config['char_min_repeats'], ignore_whitespace=True)

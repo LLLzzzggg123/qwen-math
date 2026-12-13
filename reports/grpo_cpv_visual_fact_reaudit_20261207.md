@@ -52,9 +52,9 @@
 
 ## 记录
 
-- 逐条原图复核及修订理由 `{match[2]}`
-- 修订版事实清单 `{match[2]}`
-- 单事实抽样协议 `{match[2]}`
-- 揭晓前冻结的复核结论 `{match[2]}`
-- 新版逐条裁判记录 `{match[2]}`
-- 逐条误判、排序变化与统计 `{match[2]}`
+- 逐条原图复核及修订理由 `results/visualmath/grpo/cpv_80_20261206/facts_reaudit_20261207/fact_reaudit.json`
+- 修订版事实清单 `results/visualmath/grpo/cpv_80_20261206/facts_reaudit_20261207/selection.json`
+- 单事实抽样协议 `results/visualmath/grpo/cpv_80_20261206/facts_reaudit_20261207/audit_protocol.json`
+- 揭晓前冻结的复核结论 `results/visualmath/grpo/cpv_80_20261206/facts_reaudit_20261207/fact_judgment_blind_labels.csv`
+- 新版逐条裁判记录 `results/visualmath/grpo/cpv_80_20261206/facts_reaudit_20261207/judged/prompt_and_evidence.json`
+- 逐条误判、排序变化与统计 `results/visualmath/grpo/cpv_80_20261206/facts_reaudit_20261207/analysis.json`

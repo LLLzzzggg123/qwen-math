@@ -252,6 +252,11 @@ def run_training(args, run):
                         loop_diagnostic = loop_metrics(text, ids)
                         if abs(components['VisualMathLoopPenalty'] + loop_diagnostic['p_loop']) > 1e-6:
                             raise ValueError('循环奖励矩阵与真实Token/文本诊断不一致')
+                    if 'VisualMathGuardedLoop8' in components:
+                        from src.visualmath.rewards.cpv_online import guarded_loop8
+                        loop_diagnostic = guarded_loop8(text, ids)
+                        if abs(components['VisualMathGuardedLoop8'] + loop_diagnostic['p_guarded']) > 1e-6:
+                            raise ValueError('8词循环奖励与真实Token诊断不一致')
                     append_jsonl(run / 'rollouts.jsonl', dict(step=trainer.state.global_step,
                         mode='train' if model.training else 'validation',
                         sample_id=sample.extra['sample_id'], prompt_id=sample.prompt_id,
@@ -352,6 +357,7 @@ def main():
     parser.add_argument('--run-name', default='m3cot_b_grpo_'+datetime.now(ZoneInfo('Asia/Shanghai')).strftime('%Y%m%d_%H%M%S'))
     parser.add_argument('--max-train-samples', type=int, help='可选小规模 Pilot；不传即完整 812 条')
     parser.add_argument('--max-steps', type=int, help='优先于 epoch，例如 3 步短检查')
+    parser.add_argument('--save-steps', type=int, help='覆盖检查点间隔，用于断点验收')
     parser.add_argument('--skip-validation', action='store_true', help='仅短检查可跳过；正式实验默认 epoch 验证')
     parser.add_argument('--prepare-only', action='store_true', help='CPU 检查数据、奖励和模板，不加载模型或训练')
     parser.add_argument('--resume-from-checkpoint', type=Path, help='旧 run 的 checkpoint-N；在新输出目录恢复，参考仍是 SFT B')
@@ -380,12 +386,29 @@ def main():
         config['model'] = str(ROOT / config['model'])
         for key in ['adapters', 'ref_adapters']:
             config[key] = [str(ROOT / path) for path in config[key]]
+        if 'external_plugins' in config:
+            config['external_plugins'] = [str(ROOT / path) for path in config['external_plugins']]
         if cli.max_steps is not None:
             if cli.max_steps < 1:
                 raise ValueError('--max-steps 必须大于 0')
             config['max_steps'] = cli.max_steps
+        if cli.save_steps is not None:
+            if cli.save_steps < 1:
+                raise ValueError('--save-steps 必须大于 0')
+            config['save_steps'] = cli.save_steps
         if cli.skip_validation:
             config['eval_strategy'] = 'no'
+        cpv_protocol = None
+        if 'visualmath_guarded_loop8' in config['reward_funcs']:
+            from src.visualmath.rewards import cpv_online
+            source_files = [Path(cpv_online.__file__), ROOT/'src/visualmath/rewards/cpv_online_plugin.py',
+                            ROOT/'src/visualmath/rewards/loop_detection.py']
+            if 'visualmath_online_vision' in config['reward_funcs']:
+                cpv_online.read_facts()
+                cpv_online.author_prompt()
+                source_files += [cpv_online.FACTS, cpv_online.OFFLINE_MANIFEST, cpv_online.AUTHOR_SOURCE,
+                                 cpv_online.JUDGE_MODEL/'download_manifest.json']
+            cpv_protocol = {str(path.relative_to(ROOT)): sha256(path) for path in source_files}
         if cli.resume_from_checkpoint:
             checkpoint = cli.resume_from_checkpoint.resolve()
             for filename in ['adapter_model.safetensors','trainer_state.json','optimizer.pt','scheduler.pt']:
@@ -398,6 +421,11 @@ def main():
             previous = ROOT/'results/visualmath/grpo'/cli.resume_from_checkpoint.resolve().parent.name
             old_data = json.loads((previous/'data_manifest.json').read_text())
             old_config = json.loads((previous/'resolved_config.json').read_text())
+            if cpv_protocol is not None:
+                if cpv_protocol != json.loads((previous/'run_manifest.json').read_text())['cpv_protocol']:
+                    raise ValueError('续训的循环、事实或裁判版本发生变化')
+                if not (checkpoint/'rng_state.pth').is_file():
+                    raise ValueError('续训检查点缺少随机数状态')
             if old_data['ids'] != {s:[r['sample_id'] for r in v] for s,v in rows.items()}:
                 raise ValueError('恢复时数据 ID/顺序不同，请沿用原 seed 和 max-train-samples')
             if old_data['source_sha256'] != json.loads((run/'data_manifest.json').read_text())['source_sha256']:
@@ -440,6 +468,9 @@ def main():
                             Path(args.adapters[0])/'adapter_model.safetensors',
                             Path(args.ref_adapters[0])/'adapter_model.safetensors']})
         save_json(run / 'run_manifest.json', manifest)
+        if cpv_protocol is not None:
+            manifest['cpv_protocol'] = cpv_protocol
+            save_json(run / 'run_manifest.json', manifest)
         if args.external_plugins:
             manifest['external_plugins_sha256'] = {str(p):sha256(p) for p in args.external_plugins}
             save_json(run / 'run_manifest.json', manifest)
