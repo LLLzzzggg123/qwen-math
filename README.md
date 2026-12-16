@@ -2,14 +2,14 @@
 
 ## 项目意义
 
-用 Qwen3-VL-4B 解带图数学题，研究两件事：给模型示范解题过程能带来多大提升？在这个基础上，按答案、输出重复和读图事实给回答打分，还能改善什么？
+用 Qwen3-VL-4B 解带图数学题，研究三件事：给模型示范解题过程能带来多大提升？在这个基础上，按答案、输出重复和读图事实给回答打分，还能改善什么？训练完成的多模态模型，量化压缩后能力损失多少、部署效率提升多少？
 
 - **实验发现。** 在同一套 241 道 M3CoT 数学题和判分协议下，过程监督 SFT 将准确率从 **39.83% 提高到 52.70%**，多答对 31 题。全量 GRPO 对照中，视觉奖励让原本同分的 298 组回答中有 **115 组**拉开分差。加视觉奖励的版本在测试集上比对照组多答对 3 题，配对置信区间跨过零，准确率差异仍属探索性结果。
-- **学习价值。** 项目提供教学 Notebook 和实验代码，可以跟着一条图文样本看哪些 Token 参与 SFT Loss、LoRA 更新哪些参数，再看同一道题的多条回答如何通过奖励形成组内优势，最后用 vLLM 部署并发出图文请求。 [SFT 实验记录](docs/sft/README.md) · [GRPO 单步 Notebook](notebooks/visualmath/02_grpo_one_step.ipynb) · [vLLM 部署 Notebook](notebooks/visualmath/03_vllm_deployment.ipynb)
+- **学习价值。** 项目提供教学 Notebook 和实验代码，可以跟着一条图文样本看哪些 Token 参与 SFT Loss、LoRA 更新哪些参数，再看同一道题的多条回答如何通过奖励形成组内优势，最后用 vLLM 部署并发出图文请求。量化实验完整覆盖 LoRA 合并、PTQ 校准、AWQ/GPTQ/INT8 压缩、精度与性能对照的全流程。 [SFT 实验记录](docs/sft/README.md) · [GRPO 单步 Notebook](notebooks/visualmath/02_grpo_one_step.ipynb) · [量化实验代码](model_quantization/)
 
 ## 实验总览
 
-项目采用渐进式实验设计，从监督微调出发，逐步探索强化学习的奖励设计和训练方法：
+项目采用渐进式实验设计，从监督微调出发，逐步探索强化学习的奖励设计和训练方法，最终研究量化压缩对多模态推理能力的影响：
 
 ```
 原始 Qwen3-VL-4B (39.83%)
@@ -18,34 +18,47 @@
     │   ├─ SFT A (rank 8): 46.06%  [+6.22%]
     │   └─ SFT B (rank 16): 52.70%  [+12.86%] ✓ 最佳基线
     │
-    └─ GRPO 阶段：强化学习探索
+    ├─ GRPO 阶段：强化学习探索
+    │   │
+    │   ├─ 第一轮初试（40题，离线审计）
+    │   │   测试奖励：C（答案）、P（重复）、T（过程）
+    │   │   发现：纯答案奖励 C 零梯度组 62.5%，过程奖励 T 未通过验收
+    │   │   决策：放弃过程奖励，转向视觉事实奖励 V
+    │   │
+    │   ├─ 第二轮初试（针对视觉事实奖励做调整，借助chatgpt标注80题，利用裁判模型进行奖励打分，本轮实验测试不同裁判模型性能）
+    │   │   测试视觉裁判：8B / 14B / 32B
+    │   │   发现：32B 裁判将 G4 零梯度组从 31% 降到 12%
+    │   │   决策：选择 32B-AWQ 作为裁判，进入全量训练
+    │   │
+    │   ├─ 全量训练 A/B 对照（812步，G=4）
+    │   │   ├─ A (C - 0.10×P₈): 125/241 (51.87%)  [-2题]
+    │   │   └─ B (C - 0.10×P₈ + 0.10×V): 128/241 (53.11%)  [+1题]
+    │   │   问题：A 的零梯度组 34.6%，训练信号稀疏
+    │   │
+    │   ├─ Dynamic Sampling Pilot（128题，100步）
+    │   │   方法：过滤零梯度组，动态补充新题（DAPO, NeurIPS 2025）
+    │   │   结果：零梯度组 34.6% → 1.0%  ↓97%，信号密度 ↑50%
+    │   │   决策：验证有效，进入全量训练
+    │   │
+    │   └─ Dynamic Sampling 全量（812步，进行中）
+    │       对照：与标准 A 相同奖励，仅改变训练方法
+    │       目标：验证信号密度是否是关键瓶颈
+    │
+    └─ 量化阶段：模型压缩与推理优化
         │
-        ├─ 第一轮初试（40题，离线审计）
-        │   测试奖励：C（答案）、P（重复）、T（过程）
-        │   发现：纯答案奖励 C 零梯度组 62.5%，过程奖励 T 未通过验收
-        │   决策：放弃过程奖励，转向视觉事实奖励 V
+        ├─ LoRA 合并：GRPO B (第812步) → BF16 完整模型
         │
-        ├─ 第二轮初试（针对视觉事实奖励做调整，借助chatgpt标注80题，利用裁判模型进行奖励打分，本轮实验测试不同裁判模型性能）
-        │   测试视觉裁判：8B / 14B / 32B
-        │   发现：32B 裁判将 G4 零梯度组从 31% 降到 12%
-        │   决策：选择 32B-AWQ 作为裁判，进入全量训练
+        ├─ 校准数据：128条训练集，按代数/几何/理论分层抽样
         │
-        ├─ 全量训练 A/B 对照（812步，G=4）
-        │   ├─ A (C - 0.10×P₈): 125/241 (51.87%)  [-2题]
-        │   └─ B (C - 0.10×P₈ + 0.10×V): 128/241 (53.11%)  [+1题]
-        │   问题：A 的零梯度组 34.6%，训练信号稀疏
+        ├─ PTQ 量化（仅语言模型 36 层 × 7 Linear = 252 个）
+        │   ├─ AWQ W4A16：激活感知缩放，保护重要权重
+        │   ├─ GPTQ W4A16：Hessian 误差补偿，逐列量化
+        │   └─ INT8 W8A8：按通道静态量化，无需校准
         │
-        ├─ Dynamic Sampling Pilot（128题，100步）
-        │   方法：过滤零梯度组，动态补充新题（DAPO, NeurIPS 2025）
-        │   结果：零梯度组 34.6% → 1.0%  ↓97%，信号密度 ↑50%
-        │   决策：验证有效，进入全量训练
-        │
-        └─ Dynamic Sampling 全量（812步，进行中）
-            对照：与标准 A 相同奖励，仅改变训练方法
-            目标：验证信号密度是否是关键瓶颈
+        └─ 评估维度：精度损失 / 显存占用 / 推理吞吐
 ```
 
-每一阶段的发现指导下一阶段的实验设计，形成"离线审计 → 小规模验证 → 全量训练"的迭代流程。
+每一阶段的发现指导下一阶段的实验设计，形成"离线审计 → 小规模验证 → 全量训练 → 轻量化部署"的完整流程。
 
 ## 当前进度
 
@@ -210,6 +223,51 @@ A、B 都从 **Qwen3-VL-4B-Instruct + SFT B** 初始化策略，并冻结一份 
 
 </details>
 
+<details>
+<summary><strong>模型量化：LoRA 合并与 PTQ 压缩</strong> — 仅量化语言模型 252 个 Linear，保留视觉模块 BF16，AWQ/GPTQ/INT8 三种方案对照（点击展开）</summary>
+
+将 GRPO B 第 812 步 LoRA 合并到 Qwen3-VL-4B-Instruct 基座，再使用 LLM Compressor 对语言解码器执行后训练量化（PTQ）。视觉编码器、词嵌入和输出头保持 BF16，避免多模态理解能力退化。
+
+### 实验设计
+
+| 阶段 | 内容 | 说明 |
+| --- | --- | --- |
+| LoRA 合并 | `merge.py` | PEFT `merge_and_unload`，合并后验证视觉权重不变、首步 logits 余弦相似度 ≥ 0.99 |
+| 校准数据 | `calibration.py` | 从 812 题 Train 中分层抽样 128 条（代数 72 / 几何 43 / 理论 13），seed=42，不含答案 |
+| AWQ W4A16 | `quantize.py awq` | `AWQModifier` + `QuantizationModifier`，逐层校准，组大小 128 |
+| GPTQ W4A16 | `quantize.py gptq` | `GPTQModifier`，Hessian 近似误差补偿，逐层校准 |
+| INT8 W8A8 | `quantize.py int8` | `QuantizationModifier`，按通道对称量化，动态激活，无需校准 |
+
+### 量化目标
+
+仅量化 `model.language_model.layers.0-35` 中每个解码层的 7 个 Linear：
+
+| 模块 | 层内 Linear | 数量 |
+| --- | --- | --- |
+| self_attn | q_proj, k_proj, v_proj, o_proj | 36 × 4 = 144 |
+| mlp | gate_proj, up_proj, down_proj | 36 × 3 = 108 |
+| **合计** | | **252** |
+
+不量化：`model.visual.*`（视觉编码器 24 层 + merger + patch_embed）、`embed_tokens`。
+
+### 评估维度
+
+| 维度 | 指标 |
+| --- | --- |
+| 精度损失 | Val 112 题 / Test 241 题准确率，逐题对比，Bootstrap 置信区间 + McNemar 检验 |
+| 模型压缩 | 磁盘大小、权重显存、峰值 GPU 显存、加载时间 |
+| 推理性能 | TTFT、TPOT、Token/s、Request/s，并发 1/4/8 各 3 轮取中位数 |
+
+### 当前进度
+
+- ✅ 量化流水线代码完成（合并、校准、量化、服务、评测、性能测试、方案对比）
+- ✅ `llm-compressor` 独立环境配置
+- ⏳ 等待执行：LoRA 合并 → AWQ/GPTQ/INT8 量化 → BF16 基线评测 → 精度与性能对照
+
+[量化实验 README](model_quantization/README.md) · [实验计划](model_quantization/plan.md) · [量化代码](model_quantization/)
+
+</details>
+
 ## 日常入口
 
 | 内容                                       | 使用说明                                                           |
@@ -225,6 +283,7 @@ A、B 都从 **Qwen3-VL-4B-Instruct + SFT B** 初始化策略，并冻结一份 
 | 图文输入、前向传播、生成与判分             | [教学 Notebook](notebooks/visualmath/00_baseline.ipynb)             |
 | ms-swift GRPO：采样、奖励、Loss 与一次更新 | [GRPO 教学 Notebook](notebooks/visualmath/02_grpo_one_step.ipynb)   |
 | ms-swift 正式 GRPO：配置、启动、日志与恢复 | [GRPO 训练说明](configs/visualmath/grpo/README.md)                  |
+| 量化实验：合并、校准、AWQ/GPTQ/INT8        | [量化实验入口](#模型量化lora-合并与-ptq-压缩)                       |
 | vLLM 部署与性能实验                        | [vLLM 部署 Notebook](notebooks/visualmath/03_vllm_deployment.ipynb) |
 | Notebook 内核选择                          | [Notebook 说明](notebooks/README.md)                                |
 | Git 管理                                   | [Git 工作流程](reports/git_workflow.md)                             |
@@ -237,6 +296,7 @@ bash scripts/visualmath/run_llamafactory.sh
 
 LlamaFactory 训练和预测使用 `envs/llamafactory`；基线/SFT Notebook 与手写代码使用 `envs/vlm-train`。
 GRPO 教学 Notebook 使用 `envs/vlm-rl`，`envs/vlm-infer` 用于 vLLM 研究。
+量化实验使用独立的 `envs/llm-compressor`（Python 3.11），服务和性能客户端仍用 `envs/vlm-infer` 中的 vLLM 0.11.0。
 原有环境均保留，不混装升级。
 
 ## 资源与目录
@@ -252,6 +312,9 @@ GRPO 教学 Notebook 使用 `envs/vlm-rl`，`envs/vlm-infer` 用于 vLLM 研究�
 | 实验配置                      | `configs/visualmath/{model,sft,dpo,grpo,inference}/`              |
 | 算法与评测代码                | `src/visualmath/{data,eval,rewards,profiling}/`                   |
 | 教学 Notebook、命令入口       | `notebooks/visualmath/`、`scripts/visualmath/`                  |
+| 量化实验代码与配置            | `model_quantization/`                                             |
+| 量化模型产物                  | `models/merged/`、`models/quantized/`                             |
+| 量化实验结果                  | `results/quantization/`                                           |
 | 模型部署与性能实验设计        | `deploy/`                                                         |
 | 预测与实验结果                | `results/visualmath/{baseline,sft,dpo,grpo,inference}/`           |
 | 启动和监控日志                | `outputs/logs/visualmath/`                                        |
