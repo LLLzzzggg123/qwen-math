@@ -71,7 +71,8 @@ v1 的 95/241 → 119/241 分数作为原协议记录保留，不能直接混入
 GRPO 部分先展示奖励初试与离线审计，再对比有无视觉奖励的 812 步全量训练曲线及 Val/Test 结果。
 vLLM 已有逐步部署教学 Notebook；DPO 正式对照、vLLM 性能优化和 verl 分布式实验尚未完成。
 
-## SFT 过程与结果
+<details>
+<summary><strong>SFT 过程与结果</strong> — 过程监督微调将准确率从 39.83% 提高到 52.70%（点击展开）</summary>
 
 已完成的 [SFT 实验记录](docs/sft/README.md) 包括数据审计与转换、参考推理监督、
 Teacher Forcing、Loss Mask、LoRA 位置和参数、A/B 训练与验证曲线，以及原始模型的同协议对照。
@@ -88,7 +89,10 @@ Teacher Forcing、Loss Mask、LoRA 位置和参数、A/B 训练与验证曲线�
 SFT B 验证交叉熵为 0.502824 → 0.476732 → 0.474812，测试准确率为52.70%，比原始模型提高12.86个百分点。
 这支持当前任务的改善，不等于已证明无过拟合或视觉理解全面提升。图片与小型数值文件随文档保存，GitHub无需访问服务器本地目录。
 
-## GRPO 奖励初试：G4/G8 离线审计
+</details>
+
+<details>
+<summary><strong>GRPO 奖励初试：G4/G8 离线审计</strong> — 80 题离线测试奖励设计，视觉奖励将零梯度组从 31% 降到 12%（点击展开）</summary>
 
 固定 **Qwen3-VL-4B-Instruct + SFT B**，在 M3CoT 数学 Train 上选 **80 道题**，每题采样 **8 条**，共 **640 条回答**。题目覆盖图中文字读取（41 题）、几何图形（24 题）和表格（15 题）。本节使用逐图复核并修正 3 处抄录错误后的 **224 条参考视觉事实**，复用同一批回答，解题模型权重固定。
 
@@ -154,7 +158,10 @@ G4 在每题内遍历把 8 条拆成两个 4 条组的 **35 种划分**，先在
 
 [图表数据与来源校验值](docs/grpo/data/cpv80/latest_audit.json) · [视觉事实复核报告](reports/grpo_cpv_visual_fact_reaudit_20261207.md) · [提示词和窗口消融报告](reports/grpo_perception_r1_ablation_20261207.md) · [早期 40 题过程奖励审计](docs/grpo/group_pilot_20261203.md)
 
-## GRPO 全量训练：答案、重复与视觉奖励
+</details>
+
+<details>
+<summary><strong>GRPO 全量训练：答案、重复与视觉奖励</strong> — 812 步全量训练对照，视觉奖励 +1 题，零梯度组 34.6% → 22.5%（点击展开）</summary>
 
 A、B 都从 **Qwen3-VL-4B-Instruct + SFT B** 初始化策略，并冻结一份 SFT B 作为参考。两组用 ms-swift 按同一顺序遍历 M3CoT 数学 Train 的 **812 题**，每题在线采样 **4 条**，各完成 **812 个优化步、3248 条回答**。学习率为 `1e-6`，KL 系数为 `0.04`，训练输出上限为 2048 Token。截断回答仍参与组内评分，其生成 Token 在计算策略 Loss 时被整条屏蔽。B 从 `checkpoint-100` 恢复后完成剩余 712 步。
 
@@ -200,6 +207,8 @@ A、B 都从 **Qwen3-VL-4B-Instruct + SFT B** 初始化策略，并冻结一份 
 <a name="grpo-全量训练答案奖励与重复惩罚"></a>
 
 [历史 R0、R1、N1/N2 全量训练与测试](reports/grpo_training_review_20261117.md)
+
+</details>
 
 ## 日常入口
 
