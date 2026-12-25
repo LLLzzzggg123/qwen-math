@@ -5,11 +5,12 @@
 用 Qwen3-VL-4B 解带图数学题，研究三件事：给模型示范解题过程能带来多大提升？在这个基础上，按答案、输出重复和读图事实给回答打分，还能改善什么？训练完成的多模态模型，量化压缩后能力损失多少、部署效率提升多少？
 
 - **实验发现。** 在同一套 241 道 M3CoT 数学题和判分协议下，过程监督 SFT 将准确率从 **39.83% 提高到 52.70%**，多答对 31 题。全量 GRPO 对照中，视觉奖励让原本同分的 298 组回答中有 **115 组**拉开分差。加视觉奖励的版本在测试集上比对照组多答对 3 题，配对置信区间跨过零，准确率差异仍属探索性结果。
+- **量化与部署。** GPTQ 将权重文件缩小 **60.76%**，M3CoT 测试准确率下降 **8.30 个百分点**。在同一张 RTX A6000 上，并发固定为 64 时，相对 BF16 的吞吐量随输出长度变化。生成 256 Token 时下降 6.5%，生成 1536 Token 时提升 **23.5%**。[查看部署对照](#quantization)
 - **学习价值。** 项目提供教学 Notebook 和实验代码，可以跟着一条图文样本看哪些 Token 参与 SFT Loss、LoRA 更新哪些参数，再看同一道题的多条回答如何通过奖励形成组内优势，最后用 vLLM 部署并发出图文请求。量化实验完整覆盖 LoRA 合并、PTQ 校准、AWQ/GPTQ/INT8 压缩、精度与性能对照的全流程。 [SFT 实验记录](docs/sft/README.md) · [GRPO 单步 Notebook](notebooks/visualmath/02_grpo_one_step.ipynb) · [量化实验代码](model_quantization/)
 
 ## 实验总览
 
-项目采用渐进式实验设计，从监督微调出发，逐步探索强化学习的奖励设计和训练方法，最终研究量化压缩对多模态推理能力的影响：
+先用 SFT 示范图文数学题的解法，再针对微调后仍出现的选错答案、重复推理和遗漏图中信息等问题设计 GRPO 奖励，最后评估量化对准确率和推理效率的影响。
 
 ```
 原始 Qwen3-VL-4B (39.83%)
@@ -44,18 +45,9 @@
     │       对照：与标准 A 相同奖励，仅改变训练方法
     │       目标：验证信号密度是否是关键瓶颈
     │
-    └─ 量化阶段：模型压缩与推理优化
-        │
-        ├─ LoRA 合并：GRPO B (第812步) → BF16 完整模型
-        │
-        ├─ 校准数据：128条训练集，按代数/几何/理论分层抽样
-        │
-        ├─ PTQ 量化（仅语言模型 36 层 × 7 Linear = 252 个）
-        │   ├─ AWQ W4A16：激活感知缩放，保护重要权重
-        │   ├─ GPTQ W4A16：Hessian 误差补偿，逐列量化
-        │   └─ INT8 W8A8：按通道静态量化，无需校准
-        │
-        └─ 评估维度：精度损失 / 显存占用 / 推理吞吐
+    └─ 量化与部署：合并 GRPO B 的 LoRA，以 vLLM BF16 为基线
+        ├─ 精度：对比 AWQ、GPTQ、INT8，复测生成稳定性和跨数据集表现
+        └─ 性能：扫描并发 1～64，测量 KV Cache 抢占与各推理阶段耗时
 ```
 
 每一阶段的发现指导下一阶段的实验设计，形成"离线审计 → 小规模验证 → 全量训练 → 轻量化部署"的完整流程。
@@ -103,6 +95,18 @@ SFT B 验证交叉熵为 0.502824 → 0.476732 → 0.474812，测试准确率为
 这支持当前任务的改善，不等于已证明无过拟合或视觉理解全面提升。图片与小型数值文件随文档保存，GitHub无需访问服务器本地目录。
 
 </details>
+
+### 从 SFT 错题到 GRPO 奖励设计
+
+SFT B 在 241 道测试题中仍有 **114 道判错**。其中 73 道给出了错误选项，41 道未能解析出最终答案。复盘这些回答，可以看到三项奖励各自想解决的问题。
+
+| SFT B 的典型错误 | GRPO 如何给回答打分 |
+| --- | --- |
+| **算对却选错**。在 `mathematics-812` 中，模型算出半径为 5 cm，对应图中 D，却在问“D 是否正确”时选了 False。 | **答案奖励 C** 按题目要求的最终文字选项给分。它能检查最终选择，但无法区分算错和选项映射错。 |
+| **推理陷入循环**。41 道未解析的回答中，28 道出现了至少 5 次完全相同的文本行（每行至少 20 个字符）。 | **重复惩罚 P₈** 检测重复的连续 8 词片段、字符和 Token 循环，对少量正常复述保留免罚区间。 |
+| **漏读图中信息**。表格题中出现漏掉符合条件的选手、只引用部分数据的情况。 | **视觉奖励 V** 由冻结的裁判模型对照参考事实，按回答明确覆盖的事实比例给分。 |
+
+测试错题仅用于回顾。奖励初试在训练集上进行，先检查同一道题的不同回答能否得到合理排序，再用全量训练对照检验准确率是否提高。
 
 <details>
 <summary><strong>GRPO 奖励初试：G4/G8 离线审计</strong> — 80 题离线测试奖励设计，视觉奖励将零梯度组从 31% 降到 12%（点击展开）</summary>
@@ -223,48 +227,29 @@ A、B 都从 **Qwen3-VL-4B-Instruct + SFT B** 初始化策略，并冻结一份 
 
 </details>
 
+<a name="quantization"></a>
+
 <details>
-<summary><strong>模型量化：LoRA 合并与 PTQ 压缩</strong> — 仅量化语言模型 252 个 Linear，保留视觉模块 BF16，AWQ/GPTQ/INT8 三种方案对照（点击展开）</summary>
+<summary><strong>模型量化与 vLLM 部署</strong> — 权重压缩、解题准确率与高并发吞吐对照（点击展开）</summary>
 
-将 GRPO B 第 812 步 LoRA 合并到 Qwen3-VL-4B-Instruct 基座，再使用 LLM Compressor 对语言解码器执行后训练量化（PTQ）。视觉编码器、词嵌入和输出头保持 BF16，避免多模态理解能力退化。
+**常规数学解题保留 BF16。显存紧张、并发高且回答较长时，优先验证 GPTQ。** GPTQ 在 KV Cache 接近满载时吞吐最高，但在 M3CoT 测试集上比 BF16 少答对 20 题。
 
-### 实验设计
+将 GRPO B 第 812 步的 LoRA 合并到 Qwen3-VL-4B-Instruct，仅量化语言解码器的 252 个线性层，视觉模块保持 BF16。上文的 128/241 来自 LLaMA-Factory 直接加载 LoRA。量化对照统一使用 vLLM，以合并后重新评测的 129/241 为基线。
 
-| 阶段 | 内容 | 说明 |
-| --- | --- | --- |
-| LoRA 合并 | `merge.py` | PEFT `merge_and_unload`，合并后验证视觉权重不变、首步 logits 余弦相似度 ≥ 0.99 |
-| 校准数据 | `calibration.py` | 从 812 题 Train 中分层抽样 128 条（代数 72 / 几何 43 / 理论 13），seed=42，不含答案 |
-| AWQ W4A16 | `quantize.py awq` | `AWQModifier` + `QuantizationModifier`，逐层校准，组大小 128 |
-| GPTQ W4A16 | `quantize.py gptq` | `GPTQModifier`，Hessian 近似误差补偿，逐层校准 |
-| INT8 W8A8 | `quantize.py int8` | `QuantizationModifier`，按通道对称量化，动态激活，无需校准 |
+| 模型 | 权重文件 | M3CoT 测试集（241 题） | 输出 256 Token 时的吞吐 | 输出 1536 Token 时的吞吐 | 每分钟答对题数 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BF16 | 8.27 GiB | 129（53.53%） | 1098.3 | 1007.4 | 11.16 |
+| INT8 W8A8 | 5.61 GiB | 129（53.53%） | 1101.2 | 1118.1 | 7.24 |
+| GPTQ W4A16 | 3.24 GiB | 109（45.23%） | 1027.3 | 1244.2 | 11.99 |
+| AWQ W4A16 | 3.24 GiB | 91（37.76%） | 1026.1 | 1236.9 | 4.79 |
 
-### 量化目标
+测试集准确率按并发 4、最多生成 4096 Token、截断计错评定。性能数据来自同一张 RTX A6000 上的 96 轮压测，各项取三轮中位数。吞吐量单位为 Token/s，固定并发 64。每分钟答对题数使用 64 道分层抽取的验证题，并发 8，允许自然结束。GPTQ 和 BF16 在该指标上的三轮范围重叠。
 
-仅量化 `model.language_model.layers.0-35` 中每个解码层的 7 个 Linear：
+- **INT8 同分能否说明无损？** 两个模型在测试集上有 62 题的对错不同。在 112 道验证题上，并发 4 时 BF16、INT8 三轮平均准确率分别为 61.01%、56.25%。换到 MMK12 数学 500 题，INT8 少截断 77 题、多答对 52 题。精度结论需限定数据集和生成条件。
+- **GPTQ 何时更快？** 在相同显存预算下，GPTQ 的 KV Cache 容量从 86,432 增至 123,280 Token。固定输出 256 Token 时两者均无抢占，GPTQ 吞吐低 6.5%。输出增至 1536 Token 后，抢占次数中位数从 BF16 的 33 次降至 GPTQ 的 15 次，GPTQ 吞吐高 23.5%。
+- **单请求耗时集中在哪个阶段？** 生成 64 Token 时，Decode 占视觉编码、语言 Prefill 和 Decode 三段设备耗时的约 95%～96%。INT8 的 Prefill 耗时比 BF16 短约 27%，每步 Decode 却慢约 6%。
 
-| 模块 | 层内 Linear | 数量 |
-| --- | --- | --- |
-| self_attn | q_proj, k_proj, v_proj, o_proj | 36 × 4 = 144 |
-| mlp | gate_proj, up_proj, down_proj | 36 × 3 = 108 |
-| **合计** | | **252** |
-
-不量化：`model.visual.*`（视觉编码器 24 层 + merger + patch_embed）、`embed_tokens`。
-
-### 评估维度
-
-| 维度 | 指标 |
-| --- | --- |
-| 精度损失 | Val 112 题 / Test 241 题准确率，逐题对比，Bootstrap 置信区间 + McNemar 检验 |
-| 模型压缩 | 磁盘大小、权重显存、峰值 GPU 显存、加载时间 |
-| 推理性能 | TTFT、TPOT、Token/s、Request/s，并发 1/4/8 各 3 轮取中位数 |
-
-### 当前进度
-
-- ✅ 量化流水线代码完成（合并、校准、量化、服务、评测、性能测试、方案对比）
-- ✅ `llm-compressor` 独立环境配置
-- ⏳ 等待执行：LoRA 合并 → AWQ/GPTQ/INT8 量化 → BF16 基线评测 → 精度与性能对照
-
-[量化实验 README](model_quantization/README.md) · [实验计划](model_quantization/plan.md) · [量化代码](model_quantization/)
+[首轮精度与压缩结果](model_quantization/EXPERIMENT_RESULTS.md) · [Q3 精度复测与 Q4 性能报告](model_quantization/Q3_Q4_RESULTS.md) · [复现实验](model_quantization/README.md)
 
 </details>
 
@@ -283,7 +268,7 @@ A、B 都从 **Qwen3-VL-4B-Instruct + SFT B** 初始化策略，并冻结一份 
 | 图文输入、前向传播、生成与判分             | [教学 Notebook](notebooks/visualmath/00_baseline.ipynb)             |
 | ms-swift GRPO：采样、奖励、Loss 与一次更新 | [GRPO 教学 Notebook](notebooks/visualmath/02_grpo_one_step.ipynb)   |
 | ms-swift 正式 GRPO：配置、启动、日志与恢复 | [GRPO 训练说明](configs/visualmath/grpo/README.md)                  |
-| 量化实验：合并、校准、AWQ/GPTQ/INT8        | [量化实验入口](#模型量化lora-合并与-ptq-压缩)                       |
+| 量化实验：合并、校准、AWQ/GPTQ/INT8        | [量化实验结果](#quantization) · [Q3 / Q4 报告](model_quantization/Q3_Q4_RESULTS.md)                       |
 | vLLM 部署与性能实验                        | [vLLM 部署 Notebook](notebooks/visualmath/03_vllm_deployment.ipynb) |
 | Notebook 内核选择                          | [Notebook 说明](notebooks/README.md)                                |
 | Git 管理                                   | [Git 工作流程](reports/git_workflow.md)                             |
